@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="site/nattnat.css">
+<style>
+  body{margin:0;padding:40px;background:#222;display:flex;flex-direction:column;gap:40px;align-items:flex-start}
+  .art{position:relative;overflow:hidden;isolation:isolate;background:var(--bg);color:var(--ink);font-family:var(--f-sans)}
+  .art>.horizon,.art>.field{position:absolute;inset:0;z-index:-1}
+  #pfp{width:1000px;height:1000px}#fav{width:180px;height:180px}
+  #banner{width:1500px;height:500px}#og{width:1200px;height:630px}#launch{width:1600px;height:900px}
+  .lock{display:flex;align-items:center;gap:14px;font-weight:700;letter-spacing:-.03em}
+  .lock svg{flex:none}
+  .pill{display:inline-flex;align-items:center;gap:10px;padding:8px 16px;border-radius:999px;background:color-mix(in srgb,var(--surface) 70%,transparent);border:1px solid var(--line-2);font-family:var(--f-mono);font-weight:600;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+  .pill i{width:10px;height:10px;border-radius:50%;background:var(--accent);box-shadow:0 0 14px var(--accent)}
+  .shadow{text-shadow:0 2px 30px #0008}
+  /* banner: text right, bottom-left kept empty for the X profile picture */
+  #banner .txt{position:absolute;right:90px;top:84px;width:760px;text-align:right}
+  #banner h1{font-size:84px;line-height:.98;letter-spacing:-.045em;font-weight:650}
+  #banner p{margin-top:22px;font-family:var(--f-mono);font-size:19px;color:color-mix(in srgb,var(--ink) 80%,transparent)}
+  #og .in{position:absolute;inset:56px 64px}
+  #og h1{margin-top:62px;font-size:92px;line-height:.96;letter-spacing:-.045em;font-weight:650}
+  #og p{margin-top:22px;font-size:26px;font-weight:600;letter-spacing:-.02em}
+  #og .ogfoot{position:absolute;left:0;right:0;bottom:0;display:flex;justify-content:space-between;align-items:center;font-family:var(--f-mono);font-size:18px}
+  #launch .in{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;text-align:center;padding-top:120px}
+  #launch h1{font-size:150px;line-height:.96;letter-spacing:-.045em;font-weight:650}
+  #launch p{margin-top:26px;font-size:40px;font-weight:600;letter-spacing:-.025em}
+  #launch .figs{position:absolute;bottom:70px;left:0;right:0;padding:0;margin:0}
+  #launch .figs dd{font-size:64px}#launch .figs dt{font-size:20px}
+  #launch .pill{position:absolute;top:48px;left:56px;font-size:20px}
+  #launch .lock{position:absolute;top:44px;right:56px;font-size:36px}
+</style>
+</head>
+<body>
+<div class="art" id="pfp"><div class="field" id="pfpField"></div></div>
+<div class="art" id="banner"><div class="horizon" id="bannerSky"></div><div class="txt shadow"><h1 id="bTitle"></h1><p id="bSub"></p></div></div>
+<div class="art" id="og"><div class="horizon" id="ogSky"></div><div class="in shadow"><div class="lock" style="font-size:34px"><span class="markSvg"></span><span class="name"></span></div><h1 id="oTitle"></h1><p id="oSub"></p><div class="ogfoot"><span class="pill"><i></i>Live</span><span id="oDomain"></span></div></div></div>
+<div class="art" id="launch"><div class="horizon" id="launchSky"></div><span class="pill"><i></i>Live</span><div class="lock"><span class="markSvg"></span><span class="name"></span></div><div class="in shadow"><h1 id="lTitle"></h1><p id="lSub"></p></div><dl class="figs" id="lFigs"></dl></div>
+<div class="art" id="fav"><div class="field" id="favField"></div></div>
+<script src="site/nattnat.js"></script>
+<script>
+/* CFG is injected by render.py; this default is for opening the page by hand. */
+const C = window.CFG || { name: 'Kestrel', theme: 'ice', mark: 'orbit', letter: 'K', line1: 'A network', line2: 'at 40 ms.', tagline: 'Nobody sees the order first.',
+  sub: 'The first public network running the Example consensus paper.', domain: 'kestrel.network', figs: [['40', 'ms', 'per slot, p50'], ['5', '× faster', "vs Solana's ~215 ms slot"], ['290', 'ms', 'to finality, p50']] };
+document.documentElement.dataset.theme = C.theme || 'ice';
+const MARK_SVG = { orbit: '<svg width="1em" height="1em" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2"><circle cx="14" cy="14" r="9"/><circle cx="14" cy="14" r="3" fill="currentColor" stroke="none"/><path d="M14 1v4M14 23v4" stroke-linecap="round"/></svg>' };
+document.querySelectorAll('.markSvg').forEach((e) => (e.innerHTML = C.markSvg || MARK_SVG[C.mark] || `<b style="font-size:1.1em">${C.letter || C.name[0]}</b>`));
+document.querySelectorAll('.name').forEach((e) => (e.textContent = C.name));
+const $ = (s) => document.querySelector(s);
+$('#bTitle').innerHTML = `${C.line1}<br>${C.line2}`; $('#bSub').textContent = C.sub;
+$('#oTitle').innerHTML = `${C.line1}<br>${C.line2}`; $('#oSub').textContent = C.tagline; $('#oDomain').textContent = C.domain || '';
+$('#lTitle').innerHTML = `${C.line1}<br>${C.line2}`; $('#lSub').textContent = C.tagline;
+$('#lFigs').innerHTML = (C.figs || []).map(([v, u, l]) => `<div><dt>${l}</dt><dd>${v}<span>${u}</span></dd></div>`).join('');
+
+/* comb: tines standing on a still horizon, beads on the felt, a fee mid-climb (screen-blended over the sky) */
+function comb(box, sky, o) {
+  const W = box.clientWidth, H = box.clientHeight, K = .5, canvas = document.createElement('canvas');
+  canvas.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;z-index:-1;mix-blend-mode:screen'; box.appendChild(canvas);
+  const f = NN.field(canvas, Math.round(W * K), Math.round(H * K), [[0, '#000000'], ...NN.theme().heat.slice(1)]), g = f.g, at = sky.rimAt;
+  let r = 9; const rnd = () => ((r = (r * 9301 + 49297) % 233280) / 233280);
+  f.begin(); g.setTransform(K, 0, 0, K, 0, 0);
+  const n = o.n, x0 = W * o.from, x1 = W * o.to, cx = sky.rim.cx;
+  for (let i = 0; i < n; i++) {
+    const x = x0 + (x1 - x0) * i / (n - 1), base = at(x); if (base == null) continue;
+    const env = H * (o.lo + o.hi * Math.min(1, Math.abs(x - cx) / (W * .5))), h = env * (.35 + .65 * rnd()), b = .45 + .55 * rnd(), lw = o.lw;
+    for (const [w, a] of [[16 * lw, .03], [6 * lw, .08], [2.2 * lw, .24], [1 * lw, .6]]) { g.globalAlpha = a * b; g.lineWidth = w; g.beginPath(); g.moveTo(x, base + 14 * lw); g.lineTo(x, base - h); g.stroke(); }
+    g.globalAlpha = .65 * b; g.beginPath(); g.arc(x, base - h, 2.4 * lw, 0, 7); g.fill();
+    if (rnd() < .35) { const y = base - h * (.3 + .6 * rnd()); g.globalAlpha = .2; g.lineWidth = 6 * lw; g.beginPath(); g.moveTo(x, y + 24 * lw); g.lineTo(x, y); g.stroke(); g.globalAlpha = 1; g.beginPath(); g.arc(x, y, 2.6 * lw, 0, 7); g.fill(); }
+    if (rnd() < .4) { const bx = x - (30 + 60 * rnd()) * lw, by = at(bx); if (by != null) { g.globalAlpha = .9; g.beginPath(); g.arc(bx, by + 10 * lw, 2.6 * lw, 0, 7); g.fill(); g.globalAlpha = .3; g.lineWidth = 2.6 * lw; g.beginPath(); g.moveTo(bx - 26 * lw, at(bx - 26 * lw) + 10 * lw); g.lineTo(bx, by + 10 * lw); g.stroke(); } }
+  }
+  g.setTransform(1, 0, 0, 1, 0, 0); f.present(3.2 * o.lw, 1.2, .018, 3, .95);
+}
+/* emblem: the project mark drawn as light into a density field */
+function emblem(box, size) {
+  const canvas = document.createElement('canvas'); box.appendChild(canvas);
+  const n = 256, f = NN.field(canvas, n, n, NN.theme().heat), g = f.g, c = n / 2;
+  f.begin();
+  g.globalAlpha = .06; g.beginPath(); g.arc(c, c, n * .36, 0, 7); g.fill();
+  g.globalAlpha = 1;
+  if ((C.mark || 'orbit') === 'orbit') {
+    g.lineWidth = n * .075; g.beginPath(); g.arc(c, c, n * .25, 0, 7); g.stroke();
+    g.beginPath(); g.arc(c, c, n * .085, 0, 7); g.fill();
+    g.lineWidth = n * .07; g.beginPath(); g.moveTo(c, n * .05); g.lineTo(c, n * .16); g.moveTo(c, n * .84); g.lineTo(c, n * .95); g.stroke();
+  } else if (C.mark === 'rake') {
+    /* handle, head, five tines of different lengths (the fee bars) */
+    g.lineCap = 'round'; g.lineJoin = 'round'; g.lineWidth = n * .04;
+    const y0 = n * .38, xs = [.2, .35, .5, .65, .8], ln = [.24, .4, .18, .34, .27];
+    g.beginPath(); g.moveTo(c, n * .1); g.lineTo(c, y0); g.moveTo(n * .18, y0); g.lineTo(n * .82, y0); g.stroke();
+    xs.forEach((x, i) => { g.beginPath(); g.moveTo(n * x, y0); g.lineTo(n * x, y0 + n * ln[i]); g.stroke(); });
+  } else if (C.mark === 'star') {
+    const k = C.points || 4; g.beginPath();
+    for (let i = 0; i < 2 * k; i++) { const a = (i / (2 * k)) * Math.PI * 2 - Math.PI / 2, r = i % 2 ? n * .1 : n * .34; g.lineTo(c + Math.cos(a) * r, c + Math.sin(a) * r); }
+    g.fill();
+  } else {
+    g.font = `800 ${n * .52}px ${getComputedStyle(document.body).getPropertyValue('--f-sans')}`; g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.fillText(C.letter || C.name[0], c, c + n * .03);
+  }
+  f.present(n * (C.mark === 'rake' ? .013 : .022), C.mark === 'rake' ? 1.25 : 1.1, .02, 7, 1.1);
+}
+document.fonts.ready.then(() => {
+  emblem($('#pfpField')); emblem($('#favField'));
+  NN.horizon($('#bannerSky'), { still: 12, rimY: .8, tilt: .3 });
+  NN.horizon($('#ogSky'), { still: 9, rimY: .84, tilt: .14 });
+  NN.horizon($('#launchSky'), { still: 7, rimY: .72 });
+  if (C.comb) {
+    comb($('#banner'), $('#bannerSky'), { n: 17, from: .42, to: .97, lo: .04, hi: .3, lw: 1.1 });
+    comb($('#og'), $('#ogSky'), { n: 17, from: .16, to: .8, lo: .03, hi: .22, lw: 1 });
+    comb($('#launch'), $('#launchSky'), { n: 33, from: .05, to: .95, lo: .03, hi: .2, lw: 1.3 });
+  }
+  requestAnimationFrame(() => requestAnimationFrame(() => document.body.setAttribute('data-ready', '')));
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,29 @@
+{
+ "name": "RAKE",
+ "theme": "felt",
+ "mark": "rake",
+ "comb": true,
+ "markSvg": "<svg width=\"1em\" height=\"1em\" viewBox=\"0 0 28 28\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\"><path d=\"M14 2.5V10M4.5 10h19M5 10v9M9.75 10v13M14 10v7M18.25 10v12M23 10v8\"/></svg>",
+ "line1": "Be the rake,",
+ "line2": "not the chips.",
+ "tagline": "Everyone else plays. RAKE takes the fee.",
+ "sub": "An LP vault for graduated LaunchLab coins.",
+ "domain": "Raydium LaunchLab",
+ "figs": [
+  [
+   "84",
+   "%",
+   "of every trade fee goes to LPs"
+  ],
+  [
+   "2.3",
+   "%",
+   "top fee tier on graduated pools"
+  ],
+  [
+   "6",
+   "signals",
+   "in every dump-risk score"
+  ]
+ ]
+}

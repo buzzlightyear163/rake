@@ -1,0 +1,239 @@
+<!doctype html>
+<html lang="en" data-theme="felt">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RAKE · Be the rake, not the chips.</title>
+<meta name="description" content="An LP vault for graduated Raydium LaunchLab coins: liquidity in each coin's pool, a cut of every trade, and an exit when a coin starts to die. Live rake board, IL calculator and paper LP on real pool data.">
+<meta name="theme-color" content="#040806">
+<meta property="og:title" content="RAKE · Be the rake, not the chips.">
+<meta property="og:description" content="Everyone else plays. RAKE takes the fee. An LP vault for graduated LaunchLab coins.">
+<meta property="og:image" content="og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="fav.png">
+<link rel="preload" href="fonts/manrope.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="nattnat.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="rail" data-arrive="nav">
+  <a class="rail-home" href="/" aria-label="RAKE home">
+    <svg width="28" height="28" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M14 2.5V10M4.5 10h19M5 10v9M9.75 10v13M14 10v7M18.25 10v12M23 10v8"/></svg>
+    <span class="word" style="margin-left:10px;font-weight:800;font-size:1.25rem;letter-spacing:-.03em">RAKE</span>
+  </a>
+  <nav class="rail-links" aria-label="Main">
+    <a class="rail-link" href="app.html#board"><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 15V9M7 15V4M11 15v-4M15 15V7"/></svg>Board</a>
+    <a class="rail-link" href="app.html#paper"><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 11.5c2 0 2-1.5 4-1.5s2 1.5 4 1.5 2-1.5 4-1.5M2.5 15c2 0 2-1.5 4-1.5s2 1.5 4 1.5 2-1.5 4-1.5M9 2.5v5M6.5 5 9 7.5 11.5 5"/></svg>Paper LP</a>
+    <a class="rail-link" href="app.html#calc"><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 14c2.5-7 5-9 6-9s2.5 3 6 9M3 14h12"/></svg>IL calc</a>
+    <a class="rail-link" href="app.html#exits"><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3H4.5A1.5 1.5 0 0 0 3 4.5v9A1.5 1.5 0 0 0 4.5 15H7M11 12l3-3-3-3M14 9H7"/></svg>Exits</a>
+    <a class="rail-link" href="docs.html"><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4.5C7.6 3.5 5.6 3 3 3.2v10.5c2.6-.2 4.6.3 6 1.3m0-10.5c1.4-1 3.4-1.5 6-1.3v10.5c-2.6-.2-4.6.3-6 1.3m0-10.5V15"/></svg>Docs</a>
+  </nav>
+  <a class="rail-live" id="live" href="app.html#board" data-status="connecting" aria-label="Pool data status">
+    <b><i></i><em id="liveTag" style="font-style:normal">POOLS</em></b><span id="liveN">connecting</span>
+  </a>
+  <button class="menu-btn" aria-expanded="false" aria-controls="sheet"><span></span><span class="sr-only">Menu</span></button>
+</header>
+<nav class="sheet" id="sheet" aria-label="Main">
+  <a href="app.html#board">Board</a><a href="app.html#paper">Paper LP</a><a href="app.html#calc">IL calc</a><a href="app.html#exits">Exits</a><a href="docs.html">Docs</a>
+</nav>
+
+<main id="main">
+  <!-- HERO: horizon + the rake (one tine per live graduated pool) -->
+  <section class="hero bleed" data-scene data-label="Arrival" data-tone="accent">
+    <div class="horizon" id="hz" data-horizon="intro dive" data-rim=".71"></div>
+    <div class="rake" id="rake"></div>
+    <div class="wrap">
+      <h1 class="t-hero"><span class="mask"><span data-arrive="l1">Be the rake,</span></span><span class="mask"><span data-arrive="l2">not the chips.</span></span></h1>
+      <p class="second" data-arrive="sub">Everyone else plays. RAKE takes the fee.</p>
+      <p class="sub" data-arrive="sub">An LP vault for graduated LaunchLab coins. It sits in each coin's Raydium pool, takes a cut of every trade and pulls out on its own when a coin starts to die.</p>
+      <div class="actions" data-arrive="act">
+        <a class="btn btn-primary btn-lg" href="app.html#board">Open the rake board</a>
+        <a class="btn btn-secondary btn-lg" href="app.html#paper">Paper-LP a pool</a>
+      </div>
+    </div>
+    <dl class="figs wrap" data-arrive="fig" id="figs">
+      <div><dt>trade fees, 24h</dt><dd><b class="skel-t">Reading the pools.</b></dd></div>
+      <div><dt>volume, 24h</dt><dd><b class="skel-t">&nbsp;</b></dd></div>
+      <div><dt>median fee APR, top 50</dt><dd><b class="skel-t">&nbsp;</b></dd></div>
+    </dl>
+    <span class="cue" aria-hidden="true"></span>
+  </section>
+
+  <!-- HOW: steps + live figure (fees by tier) -->
+  <section class="band" data-scene data-label="Every trade" data-tone="hot" aria-labelledby="h-trade">
+    <div class="wrap">
+      <div class="head2">
+        <h2 class="t-display" id="h-trade">Every trade<br>pays the pool.</h2>
+        <p class="lede">When a LaunchLab coin graduates it moves into a Raydium CPMM pool, and every buy and sell in that pool pays a fee. Liquidity providers keep 84 % of it. Everyone else is guessing direction. The pool just collects.</p>
+      </div>
+      <ol class="steps" id="steps"></ol>
+      <figure class="figure">
+        <figcaption class="cap"><span id="tierCap">Reading the pools.</span><a class="link" href="app.html#board">Open the board</a></figcaption>
+        <div class="scroll-x" id="tiers"><div class="skel" style="height:220px"></div></div>
+        <p class="t-small faint" style="margin-top:var(--s3)">One row per fee tier: trade fees paid in graduated LaunchLab pools over the last 24 hours, in thousands of USD.</p>
+      </figure>
+    </div>
+  </section>
+
+  <!-- ROLL: the pools raking right now -->
+  <section class="band black" data-scene data-label="Raking now" data-tone="cool" aria-labelledby="h-roll">
+    <div class="wrap center">
+      <div class="roll" id="roll" data-size="lg"></div>
+      <h2 class="t-h1" id="h-roll" style="max-width:22ch;margin:var(--s6) auto 0">Reading the pools.</h2>
+      <p class="lede" style="margin-top:var(--s4)">The rake board ranks every graduated pool by what it pays its LPs against how likely the coin is to dump. These are the top three right now.</p>
+      <ol class="sched" id="sched" style="max-width:760px;margin-inline:auto;text-align:left"><li class="faint">Reading the pools.</li></ol>
+      <a class="btn btn-secondary" href="app.html#board">Full rake board</a>
+    </div>
+  </section>
+
+  <!-- PARTS -->
+  <section class="band line" data-scene data-label="RAKE" data-tone="warm" aria-labelledby="h-parts">
+    <div class="wrap">
+      <h2 class="t-h2" id="h-parts" style="max-width:17ch;margin-bottom:var(--s7)">RAKE is a vault and everything around it.</h2>
+      <div class="cards">
+        <a class="card" href="app.html#board"><div class="field" data-motif="bodies"></div><span class="title">Rake board</span><span class="body">Every graduated pool, ranked by fees against dump risk. Live.</span></a>
+        <a class="card" href="app.html#paper"><div class="field" data-motif="ribbon"></div><span class="title">Paper LP</span><span class="body">Put paper SOL into real pools and follow fees and price live.</span></a>
+        <a class="card" href="app.html#calc"><div class="field" data-motif="wave"></div><span class="title">IL calculator</span><span class="body">Fees against impermanent loss, in every price scenario.</span></a>
+        <a class="card" href="app.html#exits"><div class="field" data-motif="gate"></div><span class="title">Exit rules</span><span class="body">Set when to pull out. They run live on your paper positions.</span></a>
+      </div>
+    </div>
+  </section>
+
+  <!-- MEASURED -->
+  <section class="band" data-scene data-label="Measured" data-tone="accent" aria-labelledby="h-meas" style="padding-block:var(--s8)">
+    <div class="wrap">
+      <div class="strip-row">
+        <h2 class="t-h3" id="h-meas">Measured now</h2>
+        <dl class="readings">
+          <div><dt>LPs keep</dt><dd><span>84</span><small>% of the trade fee</small></dd></div>
+          <div><dt>Pools worth raking</dt><dd><span id="mAlive">—</span><small>of <b id="mAll" style="font-weight:500">—</b></small></dd></div>
+          <div><dt>Pools RAKE would exit</dt><dd><span id="mExit">—</span><small>by default rules</small></dd></div>
+        </dl>
+        <a class="btn btn-secondary" href="app.html#exits">Exit rules</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- SPECIMEN: the vault's book on paper -->
+  <section class="band specimen" data-scene data-label="The spec" data-tone="paper" aria-labelledby="h-paper">
+    <div class="wrap">
+      <div class="paper-stage">
+        <figure class="paper-ring" id="ring"><figcaption><span id="ringCap">Reading the book</span><span id="ringCount" class="faint"></span></figcaption></figure>
+      </div>
+      <p class="paper-by">RAKE · vault spec v0.1 · 28 Nov 2026</p>
+      <h2 class="paper-title" id="h-paper">An exit-aware LP vault for graduated launches</h2>
+      <p class="paper-lede">Memecoin volume has moved into passive pools: prop AMMs handled only 31 % of Solana spot DEX volume in October, the lowest share in 16 months, according to Crypto Briefing. The spec covers how RAKE picks pools, splits a deposit and decides when to leave.</p>
+      <div class="paper-actions"><a class="btn btn-lg btn-ink" href="docs.html#vault">Read the spec</a><a class="link-ink" href="https://cryptobriefing.com/prop-amm-share-solana-dex-volume-falls/" target="_blank" rel="noopener">Source</a></div>
+    </div>
+  </section>
+
+  <!-- BUILD / DATA -->
+  <section class="band" data-scene data-label="Build" data-tone="accent" aria-label="Vault and data">
+    <div class="wrap build">
+      <div>
+        <p class="eyebrow">Vault · next</p>
+        <p class="code-line">await rake.deposit({ sol: 5, exit: 'default' })</p>
+        <div class="row-btns"><a class="btn btn-primary" href="docs.html#vault">How the vault works</a><a class="btn btn-secondary" href="app.html#paper">Try it on paper</a></div>
+      </div>
+      <div>
+        <p class="eyebrow">Data · live</p>
+        <div class="cmd"><code id="cmd">GET api-v3.raydium.io/pools/info/list?poolType=standard&amp;poolSortField=fee24h</code><button class="copy" data-copy-from="#cmd">Copy</button></div>
+        <div class="row-btns"><a class="btn btn-secondary" href="docs.html#data">Data sources</a></div>
+      </div>
+      <div class="ca" id="ca" hidden><b>$RAKE</b><span class="mint"></span><button class="copy">Copy CA</button><a href="docs.html#token">Token</a></div>
+    </div>
+  </section>
+
+  <!-- CLOSE -->
+  <section class="close bleed" data-scene data-label="Raking" data-tone="accent" aria-labelledby="h-close">
+    <div class="horizon" data-horizon></div>
+    <div class="wrap">
+      <h2 class="t-display" id="h-close">The rake is running.</h2>
+      <a class="btn btn-primary btn-lg" href="app.html#board">Open the rake board</a>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <div class="top">
+      <div>
+        <span style="display:inline-flex;align-items:center;gap:10px;font-weight:800;font-size:1.5rem;letter-spacing:-.03em"><svg width="30" height="30" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M14 2.5V10M4.5 10h19M5 10v9M9.75 10v13M14 10v7M18.25 10v12M23 10v8"/></svg>RAKE</span>
+        <p class="line">Be the rake, not the chips.</p>
+      </div>
+      <nav aria-label="Footer"><a href="app.html#board">Board</a><a href="app.html#paper">Paper LP</a><a href="app.html#calc">IL calc</a><a href="app.html#exits">Exits</a><a href="docs.html">Docs</a></nav>
+    </div>
+    <div class="base">
+      <span class="t-mono">Pool data: Raydium API · holders and dev wallets: Solana RPC</span>
+      <nav aria-label="Legal"><a href="docs.html">Docs</a><a href="https://x.com/RakeVault">X</a></nav>
+    </div>
+    <p class="t-small faint" style="margin-top:var(--s4)">The board, calculator and paper positions run on live pool data. The vault itself (real deposits, automatic LP and automatic exits) is not live yet. Nothing here is financial advice. All times are UTC.</p>
+  </div>
+</footer>
+
+<script src="nattnat.js"></script>
+<script src="project.js"></script>
+<script>
+/* ---------------- wiring ---------------- */
+NN.boot();
+const $ = (s) => document.querySelector(s);
+const STEPS = [
+  ['Graduate', 'A LaunchLab coin fills its curve and moves into a Raydium CPMM pool.'],
+  ['Score', 'The board weighs the pool’s fees against its dump risk.'],
+  ['Provide', 'The vault adds both sides of the pair at the current price.'],
+  ['Rake', 'Every trade pays the fee. LPs keep 84 % of it, pro rata.'],
+  ['Watch', 'Volume pace, price, top holders and the dev wallet, all the time.'],
+  ['Exit', 'A rule trips and the vault pulls its liquidity before the dump.'],
+];
+$('#steps').innerHTML = STEPS.map(([n, w], i) => `<li style="--c:${NN.heat(1 - i / (STEPS.length - 1))}"><span class="n">${String(i + 1).padStart(2, '0')}</span><span class="name">${n}</span><span class="what">${w}</span></li>`).join('');
+if (CONFIG.ca) { const ca = $('#ca'); ca.hidden = false; ca.querySelector('.mint').textContent = NN.short(CONFIG.ca, 6, 6); ca.querySelector('.copy').dataset.copy = CONFIG.ca; }
+
+RAKE.field($('#rake'), $('#hz'));
+let roll = null, rollI = 0, best = [];
+const tierLabel = (fr) => `${NN.num(100 * fr, fr * 100 < 1 ? 2 : fr * 100 % 1 ? 2 : 0)} %`;
+function count(el, to, d = 0) { const t0 = performance.now(), from = parseFloat((el.textContent || '0').replace(/[^\d.]/g, '')) || 0; const st = (n) => { const p = Math.min(1, (n - t0) / 900); el.textContent = NN.num(from + (to - from) * (1 - Math.pow(1 - p, 3)), d); if (p < 1) requestAnimationFrame(st); }; requestAnimationFrame(st); }
+RAKE.on(() => {
+  const P = RAKE.pools, t = RAKE.totals(), [fv, fu] = RAKE.usd(t.fees), [vv, vu] = RAKE.usd(t.vol);
+  $('#figs').innerHTML = `<div><dt>trade fees, 24h</dt><dd>${fv}<span>${fu}</span></dd></div><div><dt>volume, 24h</dt><dd>${vv}<span>${vu}</span></dd></div><div><dt>median fee APR, top 50</dt><dd>${NN.int(t.medApr)}<span>% APR</span></dd></div>`;
+  $('#live').dataset.status = RAKE.status === 'live' ? 'live' : 'snap';
+  $('#liveTag').textContent = RAKE.status === 'live' ? 'LIVE' : 'SNAPSHOT';
+  $('#liveN').textContent = `${NN.int(t.n)} pools`;
+
+  /* fees by tier */
+  const tiers = {}; P.forEach((p) => { const k = Math.round(p.fr * 1e5) / 1e5; (tiers[k] = tiers[k] || { fr: k, f: 0, n: 0 }); tiers[k].f += p.f24; tiers[k].n++; });
+  const rows = Object.values(tiers).sort((a, b) => b.f - a.f).slice(0, 6), maxK = Math.max(...rows.map((r) => r.f / 1e3)), span = Math.max(1, Math.ceil(maxK * 1.15)), step = span > 20 ? 5 : span > 8 ? 2 : 1;
+  const span2 = Math.ceil(span / step) * step;
+  $('#tierCap').textContent = `${rows.length} fee tiers · ${NN.int(t.n)} pools · ${RAKE.status === 'live' ? 'live' : 'snapshot'}`;
+  NN.timeline($('#tiers'), { aria: 'Trade fees by fee tier, last 24 hours', span: span2, step, strong: [0],
+    rows: rows.map((r) => ({ label: tierLabel(r.fr), to: r.f / 1e3, note: `${r.n} pool${r.n > 1 ? 's' : ''}` })),
+    foot: { label: 'LPs keep', from: 0, to: (t.fees * RAKE.LP_SHARE) / 1e3, marks: [{ at: (t.fees * RAKE.LP_SHARE) / 1e3, text: `${NN.num(t.fees * RAKE.LP_SHARE / 1e3, 1)}k USD to LPs` }] } });
+
+  /* roll + top three by rake */
+  best = P.slice().sort((a, b) => a.rank - b.rank).slice(0, 12);
+  if (!roll && best.length) roll = NN.roll($("#roll"), best.map((p) => '$' + p.sym));
+  showTop();
+  $("#sched").innerHTML = best.slice(0, 3).map((p) => `<li><span class="code">#${p.rank}</span><span>$${p.sym} <span class="faint">/ ${p.quote}</span></span><span class="win">${tierLabel(p.fr)} fee · risk ${p.risk}</span><span class="in">${RAKE.usd(p.lpDay).join(' ')} to LPs</span></li>`).join('');
+
+  /* measured */
+  count($('#mAlive'), t.alive); $('#mAll').textContent = NN.int(t.n);
+  count($('#mExit'), P.filter((p) => RAKE.exitReasons(p).length).length);
+});
+function showTop() {
+  if (!best.length) return; const p = best[rollI % best.length]; if (roll) roll.set(rollI % best.length);
+  $('#h-roll').textContent = `$${p.sym} paid its LPs ${RAKE.usd(p.lpDay).join(' ')} in the last 24 hours.`;
+}
+setInterval(() => { rollI++; showTop(); }, 3200);
+
+/* the vault's book: 16 best-ranked pools as a ring on paper, heat = still worth raking */
+NN.ring($('#ring'), () => {
+  const book = RAKE.pools.slice().sort((a, b) => a.rank - b.rank).slice(0, 16);
+  const cool = book.filter((p) => p.heat < .3).length;
+  $('#ringCap').textContent = book.length ? `Paper vault · ${book.length} pools` : 'Reading the book';
+  $('#ringCount').textContent = book.length ? (cool ? `${cool} cooling, exit armed` : 'All raking') : '';
+  return { heats: book.length ? book.map((p) => .25 + .75 * p.heat) : Array(16).fill(.15), groups: 4, per: 3, on: Math.floor(Date.now() / 4000) % 4 };
+});
+RAKE.start();
+</script>
+</body>
+</html>

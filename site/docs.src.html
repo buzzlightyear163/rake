@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="en" data-theme="felt">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Docs · RAKE</title>
+<meta name="description" content="An LP vault for graduated Raydium LaunchLab coins: liquidity in each coin's pool, a cut of every trade, and an exit when a coin starts to die. Live rake board, IL calculator and paper LP on real pool data.">
+<meta name="theme-color" content="#040806">
+<meta property="og:title" content="RAKE · Be the rake, not the chips.">
+<meta property="og:description" content="Everyone else plays. RAKE takes the fee. An LP vault for graduated LaunchLab coins.">
+<meta property="og:image" content="og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="fav.png">
+<link rel="preload" href="fonts/manrope.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="nattnat.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="rail">
+  <a class="rail-home" href="/" aria-label="RAKE home">
+    <svg width="28" height="28" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M14 2.5V10M4.5 10h19M5 10v9M9.75 10v13M14 10v7M18.25 10v12M23 10v8"/></svg>
+    <span class="word" style="margin-left:10px;font-weight:800;font-size:1.25rem;letter-spacing:-.03em">RAKE</span>
+  </a>
+  <nav class="rail-links" aria-label="Main">
+    <a class="rail-link" href="app.html#board"><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 15V9M7 15V4M11 15v-4M15 15V7"/></svg>Board</a>
+    <a class="rail-link" href="app.html#paper"><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 11.5c2 0 2-1.5 4-1.5s2 1.5 4 1.5 2-1.5 4-1.5M2.5 15c2 0 2-1.5 4-1.5s2 1.5 4 1.5 2-1.5 4-1.5M9 2.5v5M6.5 5 9 7.5 11.5 5"/></svg>Paper LP</a>
+    <a class="rail-link" href="app.html#calc"><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 14c2.5-7 5-9 6-9s2.5 3 6 9M3 14h12"/></svg>IL calc</a>
+    <a class="rail-link" href="app.html#exits"><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3H4.5A1.5 1.5 0 0 0 3 4.5v9A1.5 1.5 0 0 0 4.5 15H7M11 12l3-3-3-3M14 9H7"/></svg>Exits</a>
+    <a class="rail-link" href="docs.html" aria-current="page"><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4.5C7.6 3.5 5.6 3 3 3.2v10.5c2.6-.2 4.6.3 6 1.3m0-10.5c1.4-1 3.4-1.5 6-1.3v10.5c-2.6-.2-4.6.3-6 1.3m0-10.5V15"/></svg>Docs</a>
+  </nav>
+  <a class="rail-live" id="live" href="app.html#board" data-status="connecting" aria-label="Pool data status">
+    <b><i></i><em id="liveTag" style="font-style:normal">POOLS</em></b><span id="liveN">connecting</span>
+  </a>
+  <button class="menu-btn" aria-expanded="false" aria-controls="sheet"><span></span><span class="sr-only">Menu</span></button>
+</header>
+<nav class="sheet" id="sheet" aria-label="Main">
+  <a href="app.html#board">Board</a><a href="app.html#paper">Paper LP</a><a href="app.html#calc">IL calc</a><a href="app.html#exits">Exits</a><a href="docs.html">Docs</a>
+</nav>
+
+<main id="main">
+  <div class="tabs">
+    <div class="wrap">
+      <nav aria-label="Docs"><a href="#overview" aria-current="page">Start</a><a href="#board">Tools</a><a href="#vault">Vault</a><a href="#data">Data</a></nav>
+      <div class="end"><a class="btn btn-secondary btn-sm" href="app.html#board">Open the rake board</a></div>
+    </div>
+  </div>
+  <div class="wrap doc">
+    <nav class="doc-nav" aria-label="Docs sections"><p>Start</p><a href="#overview">Overview</a><a href="#fees">How the rake works</a><a href="#why">Why now</a><p>Tools</p><a href="#board">Rake board</a><a href="#risk">Dump risk</a><a href="#exits">Exit rules</a><a href="#paper">Paper LP</a><a href="#il">IL calculator</a><p>Vault</p><a href="#vault">The vault, spec v0.1</a><a href="#token">$RAKE</a><a href="#data">Data sources</a></nav>
+    <article class="prose">
+      <p class="eyebrow">Start</p>
+      <h1 id="overview">RAKE</h1>
+      <p class="lede">An LP vault for graduated Raydium LaunchLab coins. It provides liquidity in each coin's pool, takes a cut of every trade and pulls out by itself when a coin starts to die. Everyone else is picking direction. RAKE collects the fee.</p>
+      <table><thead><tr><th>Part</th><th>State</th></tr></thead><tbody>
+        <tr><td>Rake board: every graduated pool, fees against dump risk</td><td><span class="chip" data-tone="live"><i></i>Live</span></td></tr>
+        <tr><td>IL calculator on live pool fees</td><td><span class="chip" data-tone="live"><i></i>Live</span></td></tr>
+        <tr><td>Paper LP: paper SOL in real pools, marked live</td><td><span class="chip" data-tone="live"><i></i>Live</span></td></tr>
+        <tr><td>Exit rules, run on paper positions and the board</td><td><span class="chip" data-tone="live"><i></i>Live</span></td></tr>
+        <tr><td>The vault: real deposits, automatic LP, automatic exits</td><td><span class="chip" data-tone="final"><i></i>Next</span></td></tr>
+      </tbody></table>
+
+      <h2 id="fees">How the rake works</h2>
+      <p>When a LaunchLab coin fills its bonding curve it graduates: the curve's reserves seed a Raydium CPMM pool and all trading moves there. From then on every buy and every sell in that pool pays the pool's trade fee.</p>
+      <p>On Raydium's standard CPMM config, <strong>12 %</strong> of the trade fee goes to the protocol, <strong>4 %</strong> to the fund, and liquidity providers keep the remaining <strong>84 %</strong>. The LP share stays in the pool and grows the value of every LP token. A 1 000 USD swap in a 0.25 % pool pays 2.50 USD, of which 2.10 USD goes to LPs.</p>
+      <table><thead><tr><th>Pool fee tier</th><th>LPs keep, per 1 000 USD traded</th></tr></thead><tbody><tr><td class="mono">0.25 %</td><td>2.10 USD</td></tr><tr><td class="mono">1.25 %</td><td>10.50 USD</td></tr><tr><td class="mono">2.30 %</td><td>19.32 USD</td></tr></tbody></table>
+      <p>Fee tiers differ per pool, and many graduated pools trade well above 0.25 %. The board always shows each pool's real tier. A creator fee, where a pool has one, is charged on top and does not go to LPs.</p>
+
+      <h2 id="why">Why now</h2>
+      <p>Memecoin volume trades in passive pools, where the fee goes to whoever provides the liquidity. Crypto Briefing reported on 27 November 2026 that prop AMMs handled 31 % of Solana's spot DEX volume in October, their lowest share in 16 months, with memecoins driving the shift. <a class="link" href="https://cryptobriefing.com/prop-amm-share-solana-dex-volume-falls/" target="_blank" rel="noopener">Read the report</a> · <a class="link" href="https://docs.raydium.io/products/launchlab/overview" target="_blank" rel="noopener">Raydium LaunchLab docs</a></p>
+
+      <h2 id="board">Rake board</h2>
+      <p>The board reads Raydium's pool list every minute, takes the 400 pools with the most fees in the last 24 hours and keeps the ones Raydium marks as migrated from LaunchLab. For each pool:</p>
+      <table><thead><tr><th>Column</th><th>What it is</th></tr></thead><tbody>
+        <tr><td>Fee</td><td>The pool's trade fee tier</td></tr>
+        <tr><td>Fees 24h</td><td>Trade fees paid in the pool over the last 24 hours, in USD</td></tr>
+        <tr><td>LP yield 24h</td><td>84 % of those fees divided by the pool's depth: what one day paid per dollar of liquidity</td></tr>
+        <tr><td>Depth</td><td>Total value locked in the pool, in USD</td></tr>
+        <tr><td>Dump risk</td><td>0 to 100, see below</td></tr>
+        <tr><td>Rake</td><td>LP yield × (1 − dump risk)², with the best pool on the board set to 100</td></tr>
+      </tbody></table>
+      <p>A green dot next to a coin means it has been checked on-chain. The 12 best-ranked pools are checked as soon as the board loads; any pool you open is checked too.</p>
+
+      <h2 id="risk">Dump risk</h2>
+      <p>Dump risk starts from Raydium's pool data and adds on-chain parts once a pool is checked. Parts that are not available yet are left out and the rest are weighted up.</p>
+      <table><thead><tr><th>Part</th><th>Weight</th><th>Read from</th></tr></thead><tbody>
+        <tr><td>Volume against its own 7-day pace</td><td class="mono">30 %</td><td>Raydium API</td></tr>
+        <tr><td>Price against today's high</td><td class="mono">22 %</td><td>Raydium API</td></tr>
+        <tr><td>Top 10 holders, the pool's own vault excluded</td><td class="mono">22 %</td><td>Solana RPC</td></tr>
+        <tr><td>Dev wallet: how much the creator still holds</td><td class="mono">10 %</td><td>LaunchLab API + Solana RPC</td></tr>
+        <tr><td>Pool depth</td><td class="mono">8 %</td><td>Raydium API</td></tr>
+        <tr><td>Holder trend since your last check</td><td class="mono">8 %</td><td>Helius, when a key is set</td></tr>
+      </tbody></table>
+      <p>A dev wallet that holds a large bag scores high, and one that holds nothing scores in the middle: the dev may have sold. Heat, the colour used across the site, is 1 − risk: a hot pool is still worth raking, a cold one is on its way out.</p>
+
+      <h2 id="exits">Exit rules</h2>
+      <p>Any one rule is enough to pull out. You can change them on the Exit rules tab; they are saved in your browser.</p>
+      <table><thead><tr><th>Rule</th><th>Default</th></tr></thead><tbody>
+        <tr><td>24h volume under the pool's 7-day pace by</td><td class="mono">60 %</td></tr>
+        <tr><td>Price drop since entry (on the board: since today's high)</td><td class="mono">50 %</td></tr>
+        <tr><td>Dump risk at or above</td><td class="mono">70</td></tr>
+        <tr><td>Top 10 holders at or above</td><td class="mono">45 %</td></tr>
+        <tr><td>Dev wallet holds nothing</td><td class="mono">off</td></tr>
+      </tbody></table>
+      <p>On paper positions a tripped rule closes the position at its current value and writes the reason to the exit log.</p>
+
+      <h2 id="paper">Paper LP</h2>
+      <p>You start with 10 paper SOL and can add it to any SOL-paired graduated pool. Nothing is signed and no wallet is connected; positions live in your browser.</p>
+      <div class="codeblock"><header><span>Marking a position</span></header><pre>r       = price now / price at entry
+value   = deposit × √r                      constant-product LP value
+share   = value / (2 × pool SOL reserve)    your slice of the pool now
+fees   += share × pool LP fees per day × seconds / 86 400
+net     = value + fees − deposit</pre></div>
+      <p>Fees accrue at the pool's live 24h rate, converted to SOL with the price the pool itself implies. Positions are marked every 30 seconds and every exit rule is checked at each mark.</p>
+
+      <h2 id="il">IL calculator</h2>
+      <p>Impermanent loss is what providing liquidity costs against simply holding both sides, when the price moves:</p>
+      <div class="codeblock"><header><span>Impermanent loss</span></header><pre>IL(r) = 2√r / (1 + r) − 1
+
+r = 0.5  →  −5.7 %      r = 0.25  →  −20.0 %
+r = 2    →  −5.7 %      r = 4     →  −20.0 %</pre></div>
+      <p>Your share counts half the deposit against the pool's SOL reserve, including your own deposit. Fees assume the pool keeps paying a chosen share of its last 24 hours; memecoin volume rarely holds, so turn the pace down for a cooling pool. The calculator shows where fees stop covering IL, in both directions.</p>
+
+      <h2 id="vault">The vault, spec v0.1</h2>
+      <div class="callout"><strong>Not live.</strong> No deposits are taken. Everything below is the design the tools on this site are built to test.</div>
+      <p>The vault takes SOL and spreads it over the pools that rank best on the board, with dump risk under the limit. Each pool gets a weight from its rake score, capped at 15 % of the vault. Half of each slice is swapped into the coin and both sides are added to the pool. Every hour the vault re-scores its pools: exit rules pull liquidity out, new pools that rank higher take its place, and collected fees are added back.</p>
+      <div class="codeblock"><header><span>Vault config · next</span></header><pre>vault.config({
+  pools:     { top: 16, maxRisk: 60, maxWeight: 0.15 },
+  exit:      { volume: -60, price: -50, risk: 70, top10: 45 },
+  rebalance: "1h",
+  compound:  true,
+})</pre></div>
+      <p>Risks stay real: impermanent loss, a dump faster than an hourly check, contract risk and coins that die without warning. The exit rules shorten the time in a dying pool; they do not remove the risk.</p>
+
+      <h2 id="token">$RAKE</h2>
+      <p>$RAKE is the token of the RAKE project, launched on Raydium LaunchLab. Its contract address is shown here and on the start page at launch.</p>
+      <div class="ca" id="ca" hidden><b>$RAKE</b><span class="mint"></span><button class="copy">Copy CA</button></div>
+
+      <h2 id="data">Data sources</h2>
+      <table><thead><tr><th>Read</th><th>From</th></tr></thead><tbody>
+        <tr><td>Pools, fees, volume, depth, price</td><td class="mono">api-v3.raydium.io · pools/info/list, pools/info/ids</td></tr>
+        <tr><td>Pool vaults (to leave them out of holders)</td><td class="mono">api-v3.raydium.io · pools/key/ids</td></tr>
+        <tr><td>Creator of each graduated coin</td><td class="mono">launch-mint-v1.raydium.io · get/by/mints</td></tr>
+        <tr><td>Supply, largest holders, dev balance</td><td class="mono">Solana RPC · getTokenSupply, getTokenLargestAccounts, getTokenAccountsByOwner</td></tr>
+        <tr><td>Holder count</td><td class="mono">Helius · getTokenAccounts (optional)</td></tr>
+      </tbody></table>
+      <p>If the Raydium API cannot be reached the site shows a labelled snapshot instead, and the status pill says Snapshot. Paper positions and exit rules are stored only in your browser. Nothing on this site is financial advice.</p>
+    </article>
+    <nav class="toc" aria-label="On this page"><p>On this page</p><a href="#overview">Overview</a><a href="#fees">How the rake works</a><a href="#why">Why now</a><a href="#board">Rake board</a><a href="#risk">Dump risk</a><a href="#exits">Exit rules</a><a href="#paper">Paper LP</a><a href="#il">IL calculator</a><a href="#vault">The vault, spec v0.1</a><a href="#token">$RAKE</a><a href="#data">Data sources</a></nav>
+  </div>
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <div class="top">
+      <div>
+        <span style="display:inline-flex;align-items:center;gap:10px;font-weight:800;font-size:1.5rem;letter-spacing:-.03em"><svg width="30" height="30" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M14 2.5V10M4.5 10h19M5 10v9M9.75 10v13M14 10v7M18.25 10v12M23 10v8"/></svg>RAKE</span>
+        <p class="line">Be the rake, not the chips.</p>
+      </div>
+      <nav aria-label="Footer"><a href="app.html#board">Board</a><a href="app.html#paper">Paper LP</a><a href="app.html#calc">IL calc</a><a href="app.html#exits">Exits</a><a href="docs.html">Docs</a></nav>
+    </div>
+    <div class="base">
+      <span class="t-mono">Pool data: Raydium API · holders and dev wallets: Solana RPC</span>
+      <nav aria-label="Legal"><a href="docs.html">Docs</a><a href="https://x.com/RakeVault">X</a></nav>
+    </div>
+    <p class="t-small faint" style="margin-top:var(--s4)">The board, calculator and paper positions run on live pool data. The vault itself (real deposits, automatic LP and automatic exits) is not live yet. Nothing here is financial advice. All times are UTC.</p>
+  </div>
+</footer>
+
+<script src="nattnat.js"></script>
+<script src="project.js"></script>
+<script>
+NN.boot();
+const $ = (s) => document.querySelector(s);
+if (CONFIG.ca) { const ca = $('#ca'); ca.hidden = false; ca.querySelector('.mint').textContent = CONFIG.ca; ca.querySelector('.copy').dataset.copy = CONFIG.ca; }
+const links = [...document.querySelectorAll('.toc a, .doc-nav a')];
+const io = new IntersectionObserver((es) => es.forEach((e) => { if (!e.isIntersecting) return; const id = e.target.id; links.forEach((a) => (a.getAttribute('href') === '#' + id ? a.setAttribute('aria-current', 'location') : a.removeAttribute('aria-current'))); }), { rootMargin: '-20% 0px -70% 0px' });
+document.querySelectorAll('.prose h1[id], .prose h2[id]').forEach((h) => io.observe(h));
+RAKE.on(() => { const live = RAKE.status === 'live'; $('#live').dataset.status = live ? 'live' : 'snap'; $('#liveTag').textContent = live ? 'LIVE' : 'SNAPSHOT'; $('#liveN').textContent = `${NN.int(RAKE.pools.length)} pools`; });
+RAKE.start();
+</script>
+</body>
+</html>
