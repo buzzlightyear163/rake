@@ -2,6 +2,8 @@
 
 LP-valv för graduerade Raydium LaunchLab-coins. Byggt med premium-tech (nattnat-mallen), snabbt läge.
 
+Live: https://rake-beige.vercel.app · Repo: github.com/buzzlightyear163/rake (pushar till main deployar automatiskt på Vercel)
+
 | | |
 |---|---|
 | Tema | `felt`: eget grönt tema (casinofilt, mintvit horisont). Inte BACKSTOPs isblå, inte SLABs lila |

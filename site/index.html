@@ -1478,7 +1478,7 @@ window.RAKE = (() => {
   }
 
   /* warm start from this session so every page opens with numbers */
-  try { const c = JSON.parse(sessionStorage.getItem('rake.pools') || 'null'); if (c && Date.now() - c.at < 5 * 60e3 && c.pools.length) { st.pools = c.pools; st.status = c.status; st.at = c.at; } } catch (e) {}
+  try { const c = JSON.parse(sessionStorage.getItem('rake.pools') || 'null'); if (c && Date.now() - c.at < 5 * 60e3 && c.pools.length) { st.pools = c.pools; st.status = c.status; st.at = c.at; finish(); } } catch (e) {}
 
   let timer = 0;
   return {
