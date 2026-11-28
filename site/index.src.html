@@ -213,7 +213,7 @@ RAKE.on(() => {
   best = P.slice().sort((a, b) => a.rank - b.rank).slice(0, 12);
   if (!roll && best.length) roll = NN.roll($("#roll"), best.map((p) => '$' + p.sym));
   showTop();
-  $("#sched").innerHTML = best.slice(0, 3).map((p) => `<li><span class="code">#${p.rank}</span><span>$${p.sym} <span class="faint">/ ${p.quote}</span></span><span class="win">${tierLabel(p.fr)} fee · risk ${p.risk}</span><span class="in">${RAKE.usd(p.lpDay).join(' ')} to LPs</span></li>`).join('');
+  $("#sched").innerHTML = best.slice(0, 3).map((p) => `<li><span class="code">#${p.rank}</span><span>$${p.label || p.sym} <span class="faint">/ ${p.quote}</span></span><span class="win">${tierLabel(p.fr)} fee · risk ${p.risk}</span><span class="in">${RAKE.usd(p.lpDay).join(' ')} to LPs</span></li>`).join('');
 
   /* measured */
   count($('#mAlive'), t.alive); $('#mAll').textContent = NN.int(t.n);

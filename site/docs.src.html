@@ -76,7 +76,7 @@
         <tr><td>LP yield 24h</td><td>84 % of those fees divided by the pool's depth: what one day paid per dollar of liquidity</td></tr>
         <tr><td>Depth</td><td>Total value locked in the pool, in USD</td></tr>
         <tr><td>Dump risk</td><td>0 to 100, see below</td></tr>
-        <tr><td>Rake</td><td>LP yield × (1 − dump risk)², with the best pool on the board set to 100</td></tr>
+        <tr><td>Rake</td><td>LP yield × (1 − dump risk)², shown on a square-root scale with the best pool on the board at 100</td></tr>
       </tbody></table>
       <p>A green dot next to a coin means it has been checked on-chain. The 12 best-ranked pools are checked as soon as the board loads; any pool you open is checked too.</p>
 
@@ -96,7 +96,7 @@
       <p>Any one rule is enough to pull out. You can change them on the Exit rules tab; they are saved in your browser.</p>
       <table><thead><tr><th>Rule</th><th>Default</th></tr></thead><tbody>
         <tr><td>24h volume under the pool's 7-day pace by</td><td class="mono">60 %</td></tr>
-        <tr><td>Price drop since entry (on the board: since today's high)</td><td class="mono">50 %</td></tr>
+        <tr><td>Price drop since entry (paper positions; on the board the day's drawdown counts inside dump risk)</td><td class="mono">50 %</td></tr>
         <tr><td>Dump risk at or above</td><td class="mono">70</td></tr>
         <tr><td>Top 10 holders at or above</td><td class="mono">45 %</td></tr>
         <tr><td>Dev wallet holds nothing</td><td class="mono">off</td></tr>

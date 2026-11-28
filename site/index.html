@@ -1357,7 +1357,8 @@ window.RAKE = (() => {
 
   function finish() {
     const ranks = st.pools.slice().sort((a, b) => b.rake - a.rake); ranks.forEach((p, i) => (p.rank = i + 1));
-    const max = ranks[0] ? ranks[0].rake : 1; st.pools.forEach((p) => (p.rakeScore = max > 0 ? Math.round(100 * p.rake / max) : 0));
+    const max = ranks[0] ? ranks[0].rake : 1; st.pools.forEach((p) => (p.rakeScore = max > 0 ? Math.round(100 * Math.sqrt(p.rake / max)) : 0));
+    const n = {}; st.pools.forEach((p) => (n[p.sym] = (n[p.sym] || 0) + 1)); st.pools.forEach((p) => (p.label = n[p.sym] > 1 && p.mint ? `${p.sym}·${p.mint.slice(0, 4)}` : p.sym));
   }
   async function load() {
     try {
@@ -1379,6 +1380,7 @@ window.RAKE = (() => {
     st.pools.forEach((p) => { if (st.chain[p.mint]) p.chain = st.chain[p.mint]; enrich(p); });
     st.pools.sort((a, b) => b.f24 - a.f24); finish();
     st.at = Date.now();
+    if (st.status === 'live') sides();
     try { sessionStorage.setItem('rake.pools', JSON.stringify({ at: st.at, status: st.status, pools: st.pools })); } catch (e) {}
     emit();
   }
@@ -1453,6 +1455,19 @@ window.RAKE = (() => {
       return c;
     });
   }
+  /* non-SOL pairs: ask LaunchLab which of the two mints it launched, and make that the coin */
+  let siding = false;
+  async function sides() {
+    if (siding) return; siding = true;
+    try {
+      const pairs = st.pools.filter((p) => !p.solQuote && !p.sided);
+      if (!pairs.length) return;
+      await launchRows([...new Set(pairs.flatMap((p) => [p.mint, p.qMint]))]);
+      let changed = false;
+      pairs.forEach((p) => { p.sided = true; if (launchInfo[p.qMint] && !launchInfo[p.mint]) { flip(p); enrich(p); changed = true; } });
+      if (changed) { finish(); emit(); }
+    } catch (e) {} finally { siding = false; }
+  }
   async function byIds(ids) {
     const out = [];
     for (let i = 0; i < ids.length; i += 50) {
@@ -1486,7 +1501,6 @@ RAKE.exitReasons = (p, pos, R = RAKE.rules()) => {
   const out = [], ps = RAKE.parts(p);
   if (ps.decay && 100 * ps.decay.v >= R.vol) out.push(`Volume ${NN.int(100 * ps.decay.v)} % under its 7-day pace`);
   if (pos && pos.p0 > 0 && p.px > 0 && 100 * (1 - p.px / pos.p0) >= R.price) out.push(`Price −${NN.int(100 * (1 - p.px / pos.p0))} % since entry`);
-  if (!pos && ps.draw && 100 * ps.draw.v >= R.price) out.push(`Price −${NN.int(100 * ps.draw.v)} % from today's high`);
   if (p.risk >= R.risk) out.push(`Dump risk ${p.risk} (limit ${R.risk})`);
   if (p.chain && p.chain.top10 != null && 100 * p.chain.top10 >= R.top10) out.push(`Top 10 hold ${NN.int(100 * p.chain.top10)} %`);
   if (R.dev && p.chain && p.chain.devPct === 0) out.push('Dev wallet is out');
@@ -1674,7 +1688,7 @@ RAKE.on(() => {
   best = P.slice().sort((a, b) => a.rank - b.rank).slice(0, 12);
   if (!roll && best.length) roll = NN.roll($("#roll"), best.map((p) => '$' + p.sym));
   showTop();
-  $("#sched").innerHTML = best.slice(0, 3).map((p) => `<li><span class="code">#${p.rank}</span><span>$${p.sym} <span class="faint">/ ${p.quote}</span></span><span class="win">${tierLabel(p.fr)} fee · risk ${p.risk}</span><span class="in">${RAKE.usd(p.lpDay).join(' ')} to LPs</span></li>`).join('');
+  $("#sched").innerHTML = best.slice(0, 3).map((p) => `<li><span class="code">#${p.rank}</span><span>$${p.label || p.sym} <span class="faint">/ ${p.quote}</span></span><span class="win">${tierLabel(p.fr)} fee · risk ${p.risk}</span><span class="in">${RAKE.usd(p.lpDay).join(' ')} to LPs</span></li>`).join('');
 
   /* measured */
   count($('#mAlive'), t.alive); $('#mAll').textContent = NN.int(t.n);

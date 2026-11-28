@@ -512,7 +512,7 @@ html[data-arrive=run] [data-arrive=nav]{animation-delay:.4s}
         <tr><td>LP yield 24h</td><td>84 % of those fees divided by the pool's depth: what one day paid per dollar of liquidity</td></tr>
         <tr><td>Depth</td><td>Total value locked in the pool, in USD</td></tr>
         <tr><td>Dump risk</td><td>0 to 100, see below</td></tr>
-        <tr><td>Rake</td><td>LP yield × (1 − dump risk)², with the best pool on the board set to 100</td></tr>
+        <tr><td>Rake</td><td>LP yield × (1 − dump risk)², shown on a square-root scale with the best pool on the board at 100</td></tr>
       </tbody></table>
       <p>A green dot next to a coin means it has been checked on-chain. The 12 best-ranked pools are checked as soon as the board loads; any pool you open is checked too.</p>
 
@@ -532,7 +532,7 @@ html[data-arrive=run] [data-arrive=nav]{animation-delay:.4s}
       <p>Any one rule is enough to pull out. You can change them on the Exit rules tab; they are saved in your browser.</p>
       <table><thead><tr><th>Rule</th><th>Default</th></tr></thead><tbody>
         <tr><td>24h volume under the pool's 7-day pace by</td><td class="mono">60 %</td></tr>
-        <tr><td>Price drop since entry (on the board: since today's high)</td><td class="mono">50 %</td></tr>
+        <tr><td>Price drop since entry (paper positions; on the board the day's drawdown counts inside dump risk)</td><td class="mono">50 %</td></tr>
         <tr><td>Dump risk at or above</td><td class="mono">70</td></tr>
         <tr><td>Top 10 holders at or above</td><td class="mono">45 %</td></tr>
         <tr><td>Dev wallet holds nothing</td><td class="mono">off</td></tr>
@@ -1351,7 +1351,8 @@ window.RAKE = (() => {
 
   function finish() {
     const ranks = st.pools.slice().sort((a, b) => b.rake - a.rake); ranks.forEach((p, i) => (p.rank = i + 1));
-    const max = ranks[0] ? ranks[0].rake : 1; st.pools.forEach((p) => (p.rakeScore = max > 0 ? Math.round(100 * p.rake / max) : 0));
+    const max = ranks[0] ? ranks[0].rake : 1; st.pools.forEach((p) => (p.rakeScore = max > 0 ? Math.round(100 * Math.sqrt(p.rake / max)) : 0));
+    const n = {}; st.pools.forEach((p) => (n[p.sym] = (n[p.sym] || 0) + 1)); st.pools.forEach((p) => (p.label = n[p.sym] > 1 && p.mint ? `${p.sym}·${p.mint.slice(0, 4)}` : p.sym));
   }
   async function load() {
     try {
@@ -1373,6 +1374,7 @@ window.RAKE = (() => {
     st.pools.forEach((p) => { if (st.chain[p.mint]) p.chain = st.chain[p.mint]; enrich(p); });
     st.pools.sort((a, b) => b.f24 - a.f24); finish();
     st.at = Date.now();
+    if (st.status === 'live') sides();
     try { sessionStorage.setItem('rake.pools', JSON.stringify({ at: st.at, status: st.status, pools: st.pools })); } catch (e) {}
     emit();
   }
@@ -1447,6 +1449,19 @@ window.RAKE = (() => {
       return c;
     });
   }
+  /* non-SOL pairs: ask LaunchLab which of the two mints it launched, and make that the coin */
+  let siding = false;
+  async function sides() {
+    if (siding) return; siding = true;
+    try {
+      const pairs = st.pools.filter((p) => !p.solQuote && !p.sided);
+      if (!pairs.length) return;
+      await launchRows([...new Set(pairs.flatMap((p) => [p.mint, p.qMint]))]);
+      let changed = false;
+      pairs.forEach((p) => { p.sided = true; if (launchInfo[p.qMint] && !launchInfo[p.mint]) { flip(p); enrich(p); changed = true; } });
+      if (changed) { finish(); emit(); }
+    } catch (e) {} finally { siding = false; }
+  }
   async function byIds(ids) {
     const out = [];
     for (let i = 0; i < ids.length; i += 50) {
@@ -1480,7 +1495,6 @@ RAKE.exitReasons = (p, pos, R = RAKE.rules()) => {
   const out = [], ps = RAKE.parts(p);
   if (ps.decay && 100 * ps.decay.v >= R.vol) out.push(`Volume ${NN.int(100 * ps.decay.v)} % under its 7-day pace`);
   if (pos && pos.p0 > 0 && p.px > 0 && 100 * (1 - p.px / pos.p0) >= R.price) out.push(`Price −${NN.int(100 * (1 - p.px / pos.p0))} % since entry`);
-  if (!pos && ps.draw && 100 * ps.draw.v >= R.price) out.push(`Price −${NN.int(100 * ps.draw.v)} % from today's high`);
   if (p.risk >= R.risk) out.push(`Dump risk ${p.risk} (limit ${R.risk})`);
   if (p.chain && p.chain.top10 != null && 100 * p.chain.top10 >= R.top10) out.push(`Top 10 hold ${NN.int(100 * p.chain.top10)} %`);
   if (R.dev && p.chain && p.chain.devPct === 0) out.push('Dev wallet is out');

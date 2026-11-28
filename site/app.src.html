@@ -81,7 +81,7 @@
       </div>
       <div class="hint"><span>Every graduated pool, hottest first · colour is heat</span><span class="faint" id="stripCap"></span></div>
       <ol class="lastn" id="strip"></ol>
-      <p class="t-small faint" style="margin:var(--s4) 0 var(--s9)">Rake score = LP yield over 24h × (1 − dump risk)². Risk starts from Raydium's pool data (volume pace, price, depth) and adds top-10 holders, the dev wallet and holder trend once a pool is checked on-chain. <a class="link" href="docs.html#risk">How it is scored</a></p>
+      <p class="t-small faint" style="margin:var(--s4) 0 var(--s9)">Rake score = LP yield over 24h × (1 − dump risk)², square-root scaled so the best pool is 100. Risk starts from Raydium's pool data (volume pace, price, depth) and adds top-10 holders, the dev wallet and holder trend once a pool is checked on-chain. <a class="link" href="docs.html#risk">How it is scored</a></p>
     </section>
 
     <!-- ============ PAPER LP ============ -->
@@ -182,7 +182,7 @@
               <label class="fld"><span>Dump risk at or above <b class="rv" id="rvRisk"></b></span><input class="rng" type="range" min="30" max="95" step="5" data-k="risk"></label>
               <label class="fld"><span>Top 10 holders at or above <b class="rv" id="rvTop10"></b></span><input class="rng" type="range" min="20" max="90" step="5" data-k="top10"></label>
               <label class="chk"><input type="checkbox" data-k="dev"><span>Exit when the dev wallet holds nothing</span></label>
-              <p class="t-small faint">Any one rule is enough. On the board, where there is no entry, the price rule uses the drop from today's high. Rules save in this browser and run on every paper position each time the pools update.</p>
+              <p class="t-small faint">Any one rule is enough. The price rule needs an entry, so it runs on paper positions; on the board the day's drawdown counts inside dump risk. Rules save in this browser and run on every paper position each time the pools update.</p>
             </div>
           </section>
           <section class="panel">
@@ -256,7 +256,7 @@ function renderBoard() {
   $('#bX').textContent = NN.int(P.filter((p) => RAKE.exitReasons(p).length).length);
   $('#sortName').textContent = SORTS[sortBy][0];
   $('#boardAside').textContent = `${list.length} shown`;
-  $('#rows').innerHTML = list.length ? list.map((p) => `<tr data-id="${p.id}"${sel === p.id ? ' data-sel' : ''}><td class="mono faint">${p.rank}</td><td><b>$${esc(p.sym)}</b> <span class="faint">/ ${esc(p.quote)}</span>${p.chain ? ' <span class="ok" title="Checked on-chain">●</span>' : ''}</td><td class="r mono">${tier(p.fr)}</td><td class="r">${usd(p.f24)}</td><td class="r">${pct(p.yield, p.yield < .1 ? 2 : 1)}</td><td class="r">${usd(p.tvl)}</td><td>${riskBar(p.risk)}</td><td class="r mono">${p.rakeScore}</td><td>${state(p)}</td></tr>`).join('')
+  $('#rows').innerHTML = list.length ? list.map((p) => `<tr data-id="${p.id}"${sel === p.id ? ' data-sel' : ''}><td class="mono faint">${p.rank}</td><td><b>$${esc(p.label || p.sym)}</b> <span class="faint">/ ${esc(p.quote)}</span>${p.chain ? ' <span class="ok" title="Checked on-chain">●</span>' : ''}</td><td class="r mono">${tier(p.fr)}</td><td class="r">${usd(p.f24)}</td><td class="r">${pct(p.yield, p.yield < .1 ? 2 : 1)}</td><td class="r">${usd(p.tvl)}</td><td>${riskBar(p.risk)}</td><td class="r mono">${p.rakeScore}</td><td>${state(p)}</td></tr>`).join('')
     : '<tr><td colspan="9" class="muted" style="padding:24px 16px">No pools match.</td></tr>';
   const heat = P.slice().sort((a, b) => b.heat - a.heat).slice(0, 96).map((p) => p.heat);
   NN.lastN($('#strip'), heat); $('#stripCap').textContent = `${heat.length} pools`;
@@ -277,7 +277,7 @@ function select(id, scroll) {
 function renderDetail() {
   const p = RAKE.find(sel); if (!p) return;
   const ps = RAKE.parts(p), why = RAKE.exitReasons(p), c = p.chain;
-  $('#dTitle').innerHTML = `$${esc(p.sym)} <span class="faint">/ ${esc(p.quote)}</span>`;
+  $('#dTitle').innerHTML = `$${esc(p.label || p.sym)} <span class="faint">/ ${esc(p.quote)}</span>`;
   $('#dRank').textContent = `#${p.rank} by rake`;
   const row = (k, v) => `<li><span class="k">${k}</span><span>${v}</span></li>`;
   const chainLine = p.snap ? 'Snapshot data: on-chain checks run on the live site.' : !c ? '<span class="pulse"></span>Checking top holders and the dev wallet.' : c.err ? 'On-chain check failed. <button class="link" id="dRetry">Retry</button>' : `Checked on-chain ${ago(c.at)} ago${c.holders ? ` · ${NN.int(c.holders)}${c.capped ? '+' : ''} holders` : ''}${c.platform ? ` · launched on ${esc(c.platform)}` : ''}`;
@@ -299,7 +299,7 @@ let paperPick = null;
 const solPools = () => RAKE.pools.filter((p) => p.solQuote && !p.snap && p.px > 0).sort((a, b) => a.rank - b.rank);
 function fillPoolSelect(el, list, pick) {
   const cur = pick || el.value;
-  el.innerHTML = list.slice(0, 80).map((p) => `<option value="${p.id}">#${p.rank} $${esc(p.sym)} · ${tier(p.fr)} fee · risk ${p.risk}</option>`).join('') || '<option value="">Live pools load here</option>';
+  el.innerHTML = list.slice(0, 80).map((p) => `<option value="${p.id}">#${p.rank} $${esc(p.label || p.sym)} · ${tier(p.fr)} fee · risk ${p.risk}</option>`).join('') || '<option value="">Live pools load here</option>';
   if (cur && list.some((p) => p.id === cur)) el.value = cur;
 }
 function renderPaper() {
@@ -352,7 +352,7 @@ function renderCalc() {
   let lo = f(.001) >= 0 ? .001 : solve(.001, 1), hi = f(50) >= 0 ? 50 : solve(1, 50);
   const loT = f(.001) >= 0 ? 'any drop' : `−${NN.int(100 * (1 - lo))}<small>%</small>`, hiT = f(50) >= 0 ? 'any pump' : `+${NN.int(100 * (hi - 1))}<small>%</small>`;
   $('#cBE').innerHTML = f(1) <= 0 ? '<small style="margin:0">no fees to cover it</small>' : `${loT} <small style="margin:0 4px">to</small> ${hiT}`;
-  $('#cAside').textContent = `$${p.sym} · ${days} day${days > 1 ? 's' : ''} · ${sol(X, 2)} SOL`;
+  $('#cAside').textContent = `$${p.label || p.sym} · ${days} day${days > 1 ? 's' : ''} · ${sol(X, 2)} SOL`;
   $('#cRows').innerHTML = SCEN.map((s) => { const c = RAKE.lpCase(p, X, days, 1 + s, k); return `<tr${s === 0 ? ' data-sel' : ''}><td class="mono">${s >= 0 ? '+' : '−'}${NN.int(Math.abs(100 * s))} %</td><td class="r">${sol(c.lp)}</td><td class="r">${sol(c.hodl)}</td><td class="r">${pct(c.il, 2)}</td><td class="r ok-t">${sol(c.fees)}</td><td class="r" style="color:${c.vsHodl >= 0 ? 'var(--ok)' : 'var(--bad)'}">${sgn(c.vsHodl)}</td><td class="r" style="color:${c.vsDeposit >= 0 ? 'var(--ok)' : 'var(--bad)'}">${sgn(c.vsDeposit)}</td></tr>`; }).join('');
   drawChart(p, X, days, k);
 }
@@ -382,7 +382,7 @@ function renderRules() {
   const P = RAKE.pools, out = P.map((p) => [p, RAKE.exitReasons(p, null, R)]).filter(([, w]) => w.length).sort((a, b) => b[0].f24 - a[0].f24);
   $('#xHead').textContent = P.length ? `RAKE would be out of ${out.length} of ${P.length} pools` : 'Would exit right now';
   $('#xAside').textContent = 'With these rules, now';
-  $('#xRows').innerHTML = out.length ? out.slice(0, 60).map(([p, w]) => `<tr data-id="${p.id}"><td><b>$${esc(p.sym)}</b> <span class="faint">/ ${esc(p.quote)}</span></td><td style="white-space:normal">${w.join(' · ')}</td><td class="r">${usd(p.f24)}</td><td>${riskBar(p.risk)}</td></tr>`).join('') : `<tr><td colspan="4" class="muted" style="padding:24px 16px">${P.length ? 'No pool trips these rules right now.' : 'Reading the pools.'}</td></tr>`;
+  $('#xRows').innerHTML = out.length ? out.slice(0, 60).map(([p, w]) => `<tr data-id="${p.id}"><td><b>$${esc(p.label || p.sym)}</b> <span class="faint">/ ${esc(p.quote)}</span></td><td style="white-space:normal">${w.join(' · ')}</td><td class="r">${usd(p.f24)}</td><td>${riskBar(p.risk)}</td></tr>`).join('') : `<tr><td colspan="4" class="muted" style="padding:24px 16px">${P.length ? 'No pool trips these rules right now.' : 'Reading the pools.'}</td></tr>`;
 }
 $('#rules').addEventListener('input', (e) => { const el = e.target.closest('[data-k]'); if (!el) return; const R = RAKE.rules(); R[el.dataset.k] = el.type === 'checkbox' ? el.checked : +el.value; RAKE.rules(R); renderRules(); });
 $('#xReset').addEventListener('click', () => { RAKE.rules({ ...RAKE.RULES_DEFAULT }); renderRules(); });
