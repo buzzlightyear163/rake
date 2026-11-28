@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="en" data-theme="felt">
+<head>
+<meta charset="utf-8">
+<title>RAKE launch video</title>
+<link rel="stylesheet" href="../site/nattnat.css">
+<style>
+  html, body { margin: 0; width: 1920px; height: 1080px; overflow: hidden; background: var(--bg); }
+  .layer { position: absolute; inset: 0; }
+  #sky canvas, #rake canvas { width: 100%; height: 100%; display: block; }
+  #rake { mix-blend-mode: screen; }
+  .t { position: absolute; left: 0; right: 0; text-align: center; opacity: 0; will-change: opacity, transform; }
+  .big { font-weight: 700; letter-spacing: -.045em; line-height: .98; color: var(--ink); }
+  .mid { font-weight: 600; letter-spacing: -.03em; color: var(--ink); }
+  .soft { color: var(--muted); font-weight: 500; letter-spacing: -.01em; }
+  .mono { font-family: var(--f-mono); }
+  #s1a { top: 300px; font-size: 92px; }
+  #s1b { top: 420px; font-size: 54px; }
+  #s2a { top: 220px; font-size: 168px; }
+  #s2b { top: 590px; font-size: 40px; }
+  #s3h { top: 118px; font-size: 64px; }
+  #board { position: absolute; left: 50%; top: 250px; width: 1180px; margin-left: -590px; border: 1px solid var(--line-2); border-radius: 18px; background: color-mix(in oklab, var(--surface) 86%, transparent); opacity: 0; overflow: hidden; }
+  #board header { display: flex; justify-content: space-between; align-items: center; padding: 22px 30px; border-bottom: 1px solid var(--line); font-size: 26px; font-weight: 650; color: var(--ink); }
+  #board header span { font: 500 20px var(--f-mono); color: var(--accent); display: flex; align-items: center; gap: 10px; }
+  #board header span i { width: 10px; height: 10px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 12px var(--accent); }
+  .row { display: grid; grid-template-columns: 70px 1fr 140px 200px 260px 150px; align-items: center; padding: 0 30px; height: 84px; border-bottom: 1px solid var(--line); font-size: 27px; color: var(--ink); opacity: 0; }
+  .row:last-child { border-bottom: 0; }
+  .row .n { font: 500 22px var(--f-mono); color: var(--faint); }
+  .row .q { color: var(--faint); font-weight: 500; }
+  .row .r { text-align: right; font-variant-numeric: tabular-nums; padding-right: 26px; }
+  .bar { height: 10px; border-radius: 5px; background: var(--surface-3); overflow: hidden; margin-right: 26px; }
+  .bar i { display: block; height: 100%; border-radius: 5px; }
+  .chip { justify-self: start; font: 600 19px var(--f-mono); padding: 7px 14px; border-radius: 999px; border: 1px solid var(--line-2); display: flex; gap: 9px; align-items: center; }
+  .chip i { width: 9px; height: 9px; border-radius: 50%; }
+  #s4a { top: 300px; font-size: 140px; }
+  #tools { top: 360px; font-size: 76px; }
+  #tools b { font-weight: 650; }
+  #tools .dot { color: var(--accent); margin: 0 .25em; }
+  #toolsSub { top: 490px; font-size: 40px; }
+  #s5a { top: 250px; font-size: 150px; }
+  #s5b { top: 455px; display: flex; justify-content: center; align-items: center; gap: 26px; font-size: 52px; }
+  #s5b svg { width: 64px; height: 64px; color: var(--ink); }
+  .live { display: inline-flex; align-items: center; gap: 12px; font: 600 30px var(--f-mono); padding: 10px 22px; border-radius: 999px; border: 1px solid var(--line-2); color: var(--ink); background: color-mix(in oklab, var(--surface) 80%, transparent); }
+  .live i { width: 12px; height: 12px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 14px var(--accent); }
+  #corner { position: absolute; left: 64px; top: 56px; display: flex; align-items: center; gap: 14px; font-size: 34px; font-weight: 800; letter-spacing: -.03em; color: var(--ink); opacity: 0; }
+  #corner svg { width: 40px; height: 40px; }
+</style>
+</head>
+<body>
+<div class="layer" id="sky"></div>
+<div class="layer" id="rake"></div>
+
+<div id="corner"><svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M14 2.5V10M4.5 10h19M5 10v9M9.75 10v13M14 10v7M18.25 10v12M23 10v8"/></svg>RAKE</div>
+
+<div class="t mid" id="s1a">Every trade in the trenches pays a fee.</div>
+<div class="t soft" id="s1b">Win or lose, the pool collects.</div>
+
+<div class="t big" id="s2a">Be the rake,<br>not the chips.</div>
+<div class="t soft" id="s2b">An LP vault for graduated Raydium LaunchLab coins.</div>
+
+<div class="t mid" id="s3h">Every graduated pool. Fees against dump risk.</div>
+<div id="board"><header>Rake board<span><i></i>LIVE</span></header><div id="rows"></div></div>
+
+<div class="t mid" id="tools"><b>Rake board</b><span class="dot">·</span><b>Paper LP</b><span class="dot">·</span><b>IL calc</b><span class="dot">·</span><b>Exit rules</b></div>
+<div class="t soft" id="toolsSub">Live now, on real pool data.</div>
+
+<div class="t big" id="s5a">The rake is running.</div>
+<div class="t" id="s5b"><span class="mid" style="display:flex;align-items:center;gap:18px"><svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M14 2.5V10M4.5 10h19M5 10v9M9.75 10v13M14 10v7M18.25 10v12M23 10v8"/></svg>$RAKE</span><span class="live"><i></i>Live</span><span class="soft" style="font-size:34px">on Raydium LaunchLab</span></div>
+
+<script src="../site/nattnat.js"></script>
+<script src="../site/project.js"></script>
+<script>
+const W = 1920, H = 1080, K = .5, FPS = 30;
+const $ = (s) => document.querySelector(s);
+const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
+const ease = (x) => 1 - Math.pow(1 - clamp(x), 3);
+const smooth = (x) => { x = clamp(x); return x * x * (3 - 2 * x); };
+
+/* timeline (seconds) */
+const T = { end: 20.5 };
+function vis(t, a, b, inD = .7, outD = .5) { return ease((t - a) / inD) * (1 - ease((t - b) / outD)); }
+function place(el, t, a, b, rise = 26) { const v = vis(t, a, b); el.style.opacity = v; el.style.transform = `translateY(${(1 - ease((t - a) / .7)) * rise}px)`; }
+
+/* horizon, drawn per frame */
+const skyDraw = NN.horizon($('#sky'), { manual: true, rimY: .7 });
+const hz = $('#sky');
+
+/* the rake: same drawing as the site, stepped deterministically */
+const canvas = document.createElement('canvas'); $('#rake').appendChild(canvas);
+const f = NN.field(canvas, W * K, H * K, [[0, '#000000'], ...NN.theme().heat.slice(1)]);
+let seed = 7; const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+let tines = [], pulses = [], sparks = [];
+function layout(pools) {
+  const n = Math.min(pools.length, 37), list = pools.slice(0, n), maxF = Math.sqrt(list[0].f24), maxV = Math.sqrt(Math.max(...list.map((p) => p.v24)));
+  const order = list.map((p) => [rnd(), p]).sort((a, b) => a[0] - b[0]).map((x) => x[1]), x0 = W * .06, x1 = W - x0;
+  tines = order.map((p, i) => ({ x: x0 + ((x1 - x0) * i) / (n - 1), s: Math.sqrt(p.f24) / maxF, rate: Math.sqrt(p.v24) / maxV, heat: p.heat, h: 0, flare: 0 }));
+}
+function rake(now, dt) {
+  const g = f.g; g.setTransform(1, 0, 0, 1, 0, 0); f.begin(); g.setTransform(K, 0, 0, K, 0, 0);
+  const rim = hz.rim, at = hz.rimAt;
+  if (rim) {
+    const grow = clamp((rim.intro - .62) / .38) * Math.max(0, 1 - 1.6 * rim.dive), cx = rim.cx, dig = 15, lane = dig * .7;
+    const env = (x) => H * (.034 + .2 * Math.pow(Math.min(1, Math.abs(x - cx) / (W / 2)), 1.35));
+    const line = (x0, y0, x1, y1, layers, b) => { for (const [w, a] of layers) { g.globalAlpha = a * b; g.lineWidth = w; g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1, y1); g.stroke(); } };
+    const dot = (x, y, r, a) => { g.globalAlpha = a; g.beginPath(); g.arc(x, y, Math.max(.2, r), 0, 7); g.fill(); };
+    for (const tn of tines) {
+      const base = at(tn.x); if (base == null) continue;
+      const alive = tn.heat >= .3, target = grow * env(tn.x) * (.36 + .64 * tn.s) * (alive ? 1 : .2);
+      tn.h += (target - tn.h) * Math.min(1, dt * 3.2); tn.base = base; tn.lane = base + lane; tn.top = base - tn.h; tn.flare *= Math.exp(-dt * 2.4);
+      const b = grow > 0 ? (alive ? .34 + .66 * tn.heat : .14) + .45 * tn.flare : 0;
+      line(tn.x, base + dig * grow, tn.x, tn.top, [[16, .03], [6, .08], [2.2, .22], [1, .55]], b);
+      dot(tn.x, tn.top, 2.1 + 3.2 * tn.flare, .6 * b);
+      if (alive && grow > .6 && rnd() < dt * (.25 + 1.4 * tn.rate)) { const dir = rnd() < .58 ? 1 : -1; pulses.push({ tn, dir, x: tn.x - dir * (70 + 240 * rnd()), v: 120 + 120 * rnd(), raked: 0, a: .7 + .3 * rnd() }); }
+    }
+    pulses = pulses.filter((p) => {
+      p.x += p.dir * p.v * dt;
+      if (!p.raked && p.dir * (p.x - p.tn.x) >= 0) { p.raked = now; p.tn.flare = Math.min(1, p.tn.flare + .55); sparks.push({ tn: p.tn, t0: now }); }
+      const fade = p.raked ? 1 - (now - p.raked) / 900 : Math.min(1, (p.x - (p.tn.x - p.dir * 320)) * p.dir / 60 + .2);
+      if (fade <= 0 || p.x < -40 || p.x > W + 40) return false;
+      const yb = at(p.x), len = 18 + .1 * p.v, xa = p.x - p.dir * len, ya = at(xa); if (yb == null || ya == null) return false;
+      const a = p.a * clamp(fade) * (p.raked ? .5 : 1) * clamp(grow * 1.5), r = p.raked ? 1.7 : 2.4;
+      line(xa, ya + lane, p.x, yb + lane, [[9, .05], [3, .16], [1.2, .5]], a); dot(p.x, yb + lane, r + 2.5, .12 * a); dot(p.x, yb + lane, r, .95 * a);
+      return true;
+    });
+    sparks = sparks.filter((s) => {
+      const u = (now - s.t0) / 950; if (u >= 1.4 || s.tn.base == null) return false;
+      const e = 1 - Math.pow(1 - Math.min(1, u), 3), y = s.tn.lane - (s.tn.lane - s.tn.top) * e, a = (u < 1 ? 1 : 1 - (u - 1) / .4) * clamp(grow * 1.5);
+      line(s.tn.x, Math.min(s.tn.lane, y + 26), s.tn.x, y, [[6, .14], [2.4, .4]], a); dot(s.tn.x, y, u < 1 ? 2.3 : 2.3 + 6 * (u - 1), a * (u < 1 ? 1 : .7));
+      return true;
+    });
+  }
+  g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1;
+  f.present(3.2, 1.2, .018, Math.floor(now / 40), .95);
+}
+
+/* board rows from Raydium snapshot data, risk by the site's own formula */
+function buildBoard(pools) {
+  const rc = (v) => `color-mix(in oklab, var(--bad) ${Math.round(100 * clamp((v - .15) / .7))}%, var(--accent))`;
+  const tier = (fr) => `${NN.num(100 * fr, 2).replace(/\.?0+$/, '')} %`;
+  $('#rows').innerHTML = pools.slice(0, 6).map((p, i) => {
+    const out = p.heat < .55;
+    return `<div class="row"><span class="n">${i + 1}</span><span><b>$${p.sym}</b> <span class="q">/ ${p.quote}</span></span><span class="r mono" style="font-size:23px">${tier(p.fr)}</span><span class="r">${RAKE.usd(p.f24).join(' ')}</span><span class="bar"><i data-w="${Math.max(6, p.risk)}" style="width:0;background:${rc(p.risk / 100)}"></i></span><span class="chip"><i style="background:${out ? 'var(--bad)' : 'var(--accent)'}"></i>${out ? 'Exit' : 'Raking'}</span></div>`;
+  }).join('');
+}
+
+/* one frame at time t */
+let last = 0;
+window.frame = (t) => {
+  const dt = t - last > 0 && t - last < .2 ? t - last : 1 / FPS; last = t;
+  /* horizon: rises 0–3 s, dives away for the board 8.9–10.1, returns for the close 16.6–17.8 */
+  const intro = t < 16.4 ? clamp(t / 3) : clamp((t - 16.4) / 2.6);
+  skyDraw(t, { intro, dive: 0 });
+  rake(t * 1000, dt);
+  const fade = 1 - .88 * smooth((t - 9.0) / .8) * (1 - smooth((t - 16.3) / .3));
+  $('#sky').style.opacity = fade; $('#rake').style.opacity = fade;
+  place($('#s1a'), t, .5, 4.4); place($('#s1b'), t, 1.9, 4.4);
+  place($('#s2a'), t, 4.7, 8.7, 40); place($('#s2b'), t, 5.5, 8.7);
+  place($('#corner'), t, 4.7, 16.4, 0);
+  place($('#s3h'), t, 9.4, 13.9); const bv = vis(t, 9.7, 13.9); $('#board').style.opacity = bv; $('#board').style.transform = `translateY(${(1 - ease((t - 9.7) / .7)) * 40}px)`;
+  [...document.querySelectorAll('.row')].forEach((r, i) => { const a = ease((t - 10.1 - .16 * i) / .5); r.style.opacity = a; r.style.transform = `translateX(${(1 - a) * -24}px)`; const bar = r.querySelector('.bar i'); bar.style.width = `${+bar.dataset.w * ease((t - 10.5 - .16 * i) / .9)}%`; });
+  place($('#tools'), t, 14.1, 16.5); place($('#toolsSub'), t, 14.7, 16.5);
+  place($('#s5a'), t, 17.6, 99, 40); place($('#s5b'), t, 18.3, 99);
+};
+window.ready = new Promise((res) => {
+  let done = false; RAKE.on(() => { if (done) return; done = true; const P = RAKE.pools.slice().sort((a, b) => b.f24 - a.f24); layout(P); buildBoard(P); res(true); });
+  RAKE.start();
+});
+</script>
+</body>
+</html>
