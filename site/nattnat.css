@@ -313,6 +313,7 @@ html[data-arrive=run] [data-arrive=nav]{animation-delay:.4s}
 .table tbody tr{transition:background .15s;cursor:pointer}
 .table tbody tr:hover,.table tbody tr[data-sel]{background:var(--surface-2)}
 .table .r{text-align:right}.table .mono{font-family:var(--f-mono);font-size:.75rem}
+#board th,#board td{padding-left:11px;padding-right:11px}#board th:first-child,#board td:first-child{padding-left:var(--s4)}#board th:last-child,#board td:last-child{padding-right:var(--s4)}
 .cells{display:grid;grid-template-columns:repeat(var(--n,16),1fr);gap:2px;height:14px;margin:var(--s3) 0}
 .cells i{border-radius:2px;background:var(--surface-3);transition:background .2s}
 .cells i[data-now]{outline:1.5px solid var(--ink);outline-offset:1px}

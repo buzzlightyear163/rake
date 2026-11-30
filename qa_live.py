@@ -57,7 +57,9 @@ with sync_playwright() as p:
     b = p.chromium.launch(args=ARGS); mobile = w < 600
     ctx = b.new_context(viewport=dict(width=w, height=h), device_scale_factor=2 if mobile else 1, is_mobile=mobile, has_touch=mobile)
     ctx.add_init_script("try{sessionStorage.setItem('nn.arrived','1')}catch(e){}")
-    ctx.route('https://api-v3.raydium.io/**', raydium); ctx.route('https://launch-mint-v1.raydium.io/**', launch); ctx.route('https://api.mainnet-beta.solana.com/**', rpc)
+    ctx.route('https://api-v3.raydium.io/**', raydium); ctx.route('https://launch-mint-v1.raydium.io/**', launch); import os
+    if os.environ.get('RPC403'): ctx.route('https://api.mainnet-beta.solana.com/**', lambda r: r.fulfill(status=403, body='forbidden')); ctx.route('https://solana-rpc.publicnode.com/**', rpc)
+    else: ctx.route('https://api.mainnet-beta.solana.com/**', rpc)
     pg = ctx.new_page(); errs = []
     pg.on('pageerror', lambda e: errs.append(str(e)))
     pg.on('console', lambda m: errs.append(m.text) if m.type == 'error' else None)

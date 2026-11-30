@@ -328,6 +328,7 @@ html[data-arrive=run] [data-arrive=nav]{animation-delay:.4s}
 .table tbody tr{transition:background .15s;cursor:pointer}
 .table tbody tr:hover,.table tbody tr[data-sel]{background:var(--surface-2)}
 .table .r{text-align:right}.table .mono{font-family:var(--f-mono);font-size:.75rem}
+#board th,#board td{padding-left:11px;padding-right:11px}#board th:first-child,#board td:first-child{padding-left:var(--s4)}#board th:last-child,#board td:last-child{padding-right:var(--s4)}
 .cells{display:grid;grid-template-columns:repeat(var(--n,16),1fr);gap:2px;height:14px;margin:var(--s3) 0}
 .cells i{border-radius:2px;background:var(--surface-3);transition:background .2s}
 .cells i[data-now]{outline:1.5px solid var(--ink);outline-offset:1px}
@@ -1245,6 +1246,7 @@ window.CONFIG = {
   api: 'https://api-v3.raydium.io',         // pools: fees, volume, TVL, APR (launchMigratePool = graduated from LaunchLab)
   launch: 'https://launch-mint-v1.raydium.io', // LaunchLab: creator of each graduated coin
   rpc: 'https://api.mainnet-beta.solana.com',  // swapped for Helius when a key is set
+  rpcAlt: ['https://solana-rpc.publicnode.com'],  // tried when the first one refuses
   helius: '',                               // free Helius key: enables holder counts
   pages: 4,                                 // pools pages of 100 (sorted by 24h fees) to scan for graduates
   refreshMs: 60000,
@@ -1392,9 +1394,22 @@ window.RAKE = (() => {
   }
 
   /* ---------- on-chain checks (Solana RPC; Helius when a key is set) ---------- */
-  const rpcUrl = () => (CONFIG.helius ? `https://mainnet.helius-rpc.com/?api-key=${CONFIG.helius}` : CONFIG.rpc);
-  let rid = 0;
-  const rpc = async (method, params) => { const j = await getJSON(rpcUrl(), { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ jsonrpc: '2.0', id: ++rid, method, params }) }, 12000); if (j.error) throw new Error(j.error.message); return j.result; };
+  /* free public endpoints first, then our own /api/rpc relay; the one that answered last is tried first next time */
+  const rpcUrls = () => CONFIG.helius ? [`https://mainnet.helius-rpc.com/?api-key=${CONFIG.helius}`]
+    : [CONFIG.rpc, ...(CONFIG.rpcAlt || []), ...(location.protocol.startsWith('http') ? ['/api/rpc'] : [])];
+  let rid = 0, good = 0;
+  const rpc = async (method, params) => {
+    const urls = rpcUrls(), body = JSON.stringify({ jsonrpc: '2.0', id: ++rid, method, params }); let last;
+    for (let k = 0; k < urls.length; k++) {
+      const i = (good + k) % urls.length;
+      try {
+        const j = await getJSON(urls[i], { method: 'POST', headers: { 'content-type': 'application/json' }, body }, 12000);
+        if (j.error) throw new Error(j.error.message);
+        good = i; return j.result;
+      } catch (e) { last = e; }
+    }
+    throw last || new Error('rpc');
+  };
   const queue = []; let running = 0;
   const pump = () => { while (running < 2 && queue.length) { const [fn, res, rej] = queue.shift(); running++; fn().then(res, rej).finally(() => { running--; setTimeout(pump, 220); }); } };
   const enqueue = (fn) => new Promise((res, rej) => { queue.push([fn, res, rej]); pump(); });

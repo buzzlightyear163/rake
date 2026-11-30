@@ -256,7 +256,7 @@ function renderBoard() {
   $('#bX').textContent = NN.int(P.filter((p) => RAKE.exitReasons(p).length).length);
   $('#sortName').textContent = SORTS[sortBy][0];
   $('#boardAside').textContent = `${list.length} shown`;
-  $('#rows').innerHTML = list.length ? list.map((p) => `<tr data-id="${p.id}"${sel === p.id ? ' data-sel' : ''}><td class="mono faint">${p.rank}</td><td><b>$${esc(p.label || p.sym)}</b> <span class="faint">/ ${esc(p.quote)}</span>${p.chain ? ' <span class="ok" title="Checked on-chain">●</span>' : ''}</td><td class="r mono">${tier(p.fr)}</td><td class="r">${usd(p.f24)}</td><td class="r">${pct(p.yield, p.yield < .1 ? 2 : 1)}</td><td class="r">${usd(p.tvl)}</td><td>${riskBar(p.risk)}</td><td class="r mono">${p.rakeScore}</td><td>${state(p)}</td></tr>`).join('')
+  $('#rows').innerHTML = list.length ? list.map((p) => `<tr data-id="${p.id}"${sel === p.id ? ' data-sel' : ''}><td class="mono faint">${p.rank}</td><td><b>$${esc(p.label || p.sym)}</b> <span class="faint">/ ${esc(p.quote)}</span>${p.chain && !p.chain.err ? ' <span class="ok" title="Checked on-chain">●</span>' : ''}</td><td class="r mono">${tier(p.fr)}</td><td class="r">${usd(p.f24)}</td><td class="r">${pct(p.yield, p.yield < .1 ? 2 : 1)}</td><td class="r">${usd(p.tvl)}</td><td>${riskBar(p.risk)}</td><td class="r mono">${p.rakeScore}</td><td>${state(p)}</td></tr>`).join('')
     : '<tr><td colspan="9" class="muted" style="padding:24px 16px">No pools match.</td></tr>';
   const heat = P.slice().sort((a, b) => b.heat - a.heat).slice(0, 96).map((p) => p.heat);
   NN.lastN($('#strip'), heat); $('#stripCap').textContent = `${heat.length} pools`;
