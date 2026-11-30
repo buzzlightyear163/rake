@@ -11,12 +11,12 @@ module.exports = async (req, res) => {
   for (const u of UP) {
     try {
       const r = await fetch(u, { method: 'POST', headers: { 'content-type': 'application/json' }, body });
-      if (!r.ok) continue;
+      if (!r.ok) { console.log('upstream', u, r.status); continue; }
       const j = await r.json();
-      if (j.error) continue;
+      if (j.error) { console.log('upstream', u, b.method, j.error.message); continue; }
       res.setHeader('cache-control', 'public, s-maxage=20, stale-while-revalidate=60');
       res.status(200).json(j); return;
-    } catch (e) {}
+    } catch (e) { console.log('upstream', u, String(e)); }
   }
   res.status(502).json({ error: 'upstream' });
 };

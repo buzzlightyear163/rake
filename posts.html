@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="en" data-theme="felt">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="site/nattnat.css">
+<style>
+  body{margin:0;padding:40px;background:#222;display:flex;flex-direction:column;gap:40px;align-items:flex-start}
+  .art{position:relative;overflow:hidden;isolation:isolate;width:1600px;height:900px;background:var(--bg);color:var(--ink);font-family:var(--f-sans)}
+  .art canvas.fx{position:absolute;inset:0;width:100%;height:100%;z-index:-1;mix-blend-mode:screen}
+  .lock{position:absolute;top:46px;right:56px;display:flex;align-items:center;gap:12px;font-size:32px;font-weight:700;letter-spacing:-.03em}
+  .pill{position:absolute;top:46px;left:56px;display:inline-flex;align-items:center;gap:10px;padding:8px 16px;border-radius:999px;background:color-mix(in srgb,var(--surface) 70%,transparent);border:1px solid var(--line-2);font:600 19px var(--f-mono)}
+  .pill i{width:10px;height:10px;border-radius:50%;background:var(--accent);box-shadow:0 0 14px var(--accent)}
+  .shadow{text-shadow:0 2px 30px #000a}
+  h1{font-weight:650;letter-spacing:-.045em;line-height:.98}
+  .mono{font-family:var(--f-mono)}
+
+  /* post 1: core */
+  #p1 .txt{position:absolute;left:90px;top:170px;width:720px}
+  #p1 h1{font-size:104px}
+  #p1 .sub{margin-top:30px;font-size:30px;line-height:1.3;font-weight:600;letter-spacing:-.02em;color:color-mix(in srgb,var(--ink) 88%,transparent);max-width:640px}
+  #p1 ul{list-style:none;margin:44px 0 0;padding:0;display:grid;grid-template-columns:auto auto;gap:14px 34px;width:max-content}
+  #p1 li{display:flex;align-items:center;gap:12px;font:500 22px var(--f-mono);color:var(--ink)}
+  #p1 li i{width:9px;height:9px;border-radius:50%;background:var(--accent);box-shadow:0 0 12px var(--accent)}
+  #p1 li.next{color:var(--faint)}#p1 li.next i{background:none;border:1.5px solid var(--faint);box-shadow:none}
+  #p1 li.next em{font-style:normal;margin-left:2px;padding:2px 9px;border:1px solid var(--line-2);border-radius:999px;font-size:15px;color:var(--muted)}
+
+  /* post 2: the board */
+  #p2 h1{position:absolute;left:0;right:0;top:118px;text-align:center;font-size:58px;letter-spacing:-.04em}
+  #p2 h1 span{color:var(--accent-hi)}
+  #p2 .shot{position:absolute;left:50%;top:222px;width:1250px;transform:translateX(-50%);border-radius:20px;overflow:hidden;border:1px solid var(--line-2);background:#040806;
+    -webkit-mask-image:linear-gradient(#000 70%,transparent 99%);mask-image:linear-gradient(#000 70%,transparent 99%)}
+  #p2 .shot img{display:block;width:100%;height:auto}
+
+  /* post 3: 84 % */
+  #p3 .txt{position:absolute;left:880px;top:214px;width:640px}
+  #p3 h1{font-size:72px}
+  #p3 .sub{margin-top:26px;font-size:27px;line-height:1.35;font-weight:600;letter-spacing:-.02em;color:color-mix(in srgb,var(--ink) 86%,transparent)}
+  #p3 .split{margin-top:46px}
+  #p3 .bar{display:flex;height:16px;border-radius:8px;overflow:hidden;gap:3px}
+  #p3 .bar b{display:block;height:100%}
+  #p3 .keys{display:flex;gap:30px;margin-top:16px;font:500 19px var(--f-mono);color:var(--muted)}#p3 .keys span{display:flex;align-items:center;gap:9px;white-space:nowrap}#p3 .keys i{width:10px;height:10px;border-radius:3px}
+  #p3 .keys span:first-child{color:var(--ink)}
+  #p3 .sign{position:absolute;left:90px;bottom:60px;font:500 20px var(--f-mono);color:var(--muted)}
+  #p3 .src{position:absolute;right:56px;bottom:60px;font:400 16px var(--f-mono);color:var(--faint)}
+</style>
+</head>
+<body>
+<div class="art" id="p1">
+  <span class="pill"><i></i>Live</span><div class="lock"><span class="markSvg"></span>RAKE</div>
+  <div class="txt shadow">
+    <h1>Every trade<br>pays the rake.</h1>
+    <p class="sub">The LP vault for graduated LaunchLab coins.<br>In on the fees, out before the dump.</p>
+    <ul>
+      <li><i></i>Rake board</li><li><i></i>Paper LP</li>
+      <li><i></i>IL calculator</li><li><i></i>Exit rules</li>
+      <li class="next"><i></i>The vault <em>next</em></li>
+    </ul>
+  </div>
+</div>
+
+<div class="art" id="p2">
+  <span class="pill"><i></i>Live data</span><div class="lock"><span class="markSvg"></span>RAKE</div>
+  <h1 class="shadow">Every graduated pool. <span>Fees against dump risk.</span></h1>
+  <div class="shot"><img id="boardImg" src="brand/posts/src/board@2x.png" alt=""></div>
+</div>
+
+<div class="art" id="p3">
+  <span class="pill"><i></i>Live</span><div class="lock"><span class="markSvg"></span>RAKE</div>
+  <div class="txt shadow">
+    <h1>LPs keep 84 % of every trade fee.</h1>
+    <p class="sub">On a 1.25&nbsp;% pool that is 10.50&nbsp;USD for every 1&#8239;000&nbsp;USD traded. Most graduated LaunchLab pools charge over 1&nbsp;%.</p>
+    <div class="split">
+      <div class="bar"><b style="flex:84" id="b84"></b><b style="flex:12" id="b12"></b><b style="flex:4" id="b4"></b></div>
+      <div class="keys"><span><i id="k84"></i>LPs 84 %</span><span><i id="k12"></i>Protocol 12 %</span><span><i id="k4"></i>Fund 4 %</span></div>
+    </div>
+  </div>
+  <p class="sign">Be the rake, not the chips.</p>
+  <p class="src">Raydium CPMM fee split</p>
+</div>
+
+<script src="site/nattnat.js"></script>
+<script>
+const MARK = '<svg width="1em" height="1em" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M14 2.5V10M4.5 10h19M5 10v9M9.75 10v13M14 10v7M18.25 10v12M23 10v8"/></svg>';
+document.querySelectorAll('.markSvg').forEach((e) => (e.innerHTML = MARK));
+const $ = (s) => document.querySelector(s);
+const ramp = () => [[0, '#000000'], ...NN.theme().heat.slice(1)];
+function layer(box, K) {
+  const W = box.clientWidth, H = box.clientHeight, c = document.createElement('canvas'); c.className = 'fx'; box.appendChild(c);
+  const f = NN.field(c, Math.round(W * K), Math.round(H * K), ramp()); f.begin(); f.g.setTransform(K, 0, 0, K, 0, 0); return f;
+}
+let seed = 11; const rnd = () => ((seed = (seed * 9301 + 49297) % 233280) / 233280);
+const glow = (g, path, lw, b = 1) => { for (const [w, a] of [[16 * lw, .03], [6 * lw, .08], [2.2 * lw, .24], [1 * lw, .6]]) { g.globalAlpha = a * b; g.lineWidth = w; path(); g.stroke(); } };
+const bead = (g, x, y, r, a) => { g.globalAlpha = a; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); };
+
+/* post 1: trades stream through the comb; the fee is lifted up the tines */
+function p1() {
+  const f = layer($('#p1'), .5), g = f.g;
+  const x0 = 700, x1 = 1640, head = 236, tines = []; for (let x = 960; x <= 1500; x += 60) tines.push(x);
+  const fade = (x) => Math.min(1, Math.max(0, (x - x0) / 260));
+  for (let s = 0; s < 15; s++) {
+    const y0 = 360 + s * 31, ph = s * 1.7, amp = 7 + 6 * rnd(), yAt = (x) => y0 + amp * Math.sin(x / 95 + ph);
+    for (let x = x0; x < x1; x += 6) { g.globalAlpha = .2 * fade(x); g.lineWidth = 1.7; g.beginPath(); g.moveTo(x, yAt(x)); g.lineTo(x + 6, yAt(x + 6)); g.stroke(); }
+    for (let k = 0; k < 11; k++) { const x = x0 + 120 + (x1 - x0) * rnd(); g.globalAlpha = .18 * fade(x); g.lineWidth = 5; g.beginPath(); g.moveTo(x - 22, yAt(x - 22)); g.lineTo(x, yAt(x)); g.stroke(); bead(g, x, yAt(x), 2.4, .75 * fade(x)); }
+  }
+  /* handle and head */
+  glow(g, () => { g.beginPath(); g.moveTo(1230, -20); g.lineTo(1230, head); }, 1.5, .85);
+  glow(g, () => { g.beginPath(); g.moveTo(tines[0] - 26, head); g.lineTo(tines[tines.length - 1] + 26, head); }, 1.5, 1);
+  /* tines, each with a fee climbing it */
+  tines.forEach((x, i) => {
+    const len = 470 + 70 * Math.sin(i * 1.9) + 40 * rnd();
+    glow(g, () => { g.beginPath(); g.moveTo(x, head); g.lineTo(x, head + len); }, 1.25, .9);
+    bead(g, x, head + len, 2.6, .7);
+    for (let k = 0; k < 2; k++) {
+      const y = head + 40 + (len - 80) * rnd();
+      g.globalAlpha = .22; g.lineWidth = 6; g.beginPath(); g.moveTo(x, y + 34); g.lineTo(x, y); g.stroke();
+      bead(g, x, y, 3, 1);
+    }
+  });
+  g.setTransform(1, 0, 0, 1, 0, 0); f.present(1.6, 1.2, .018, 3, .95);
+}
+
+/* post 2: a quiet glow under the board */
+function p2() {
+  const f = layer($('#p2'), .25), g = f.g;
+  g.globalAlpha = .028; g.beginPath(); g.ellipse(800, 560, 660, 330, 0, 0, 7); g.fill();
+  /* a short comb on the floor, left and right of the shot */
+  for (const side of [[30, 150], [1450, 1570]]) for (let x = side[0]; x <= side[1]; x += 30) {
+    const h = 60 + 120 * rnd(); glow(g, () => { g.beginPath(); g.moveTo(x, 905); g.lineTo(x, 905 - h); }, 1.1, .7); bead(g, x, 905 - h, 2.4, .7);
+  }
+  g.setTransform(1, 0, 0, 1, 0, 0); f.present(2.2, 1.1, .018, 5, .9);
+}
+
+/* post 3: the 84 % drawn as light */
+function p3() {
+  const f = layer($('#p3'), .5), g = f.g;
+  g.textBaseline = 'alphabetic'; g.font = '700 400px Manrope'; const w84 = g.measureText('84').width;
+  const tube = (txt, x, y, font, lw, b) => { g.font = font; for (const [w, a] of [[18 * lw, .04], [7 * lw, .1], [2.6 * lw, .3], [1.1 * lw, .85]]) { g.globalAlpha = a * b; g.lineWidth = w; g.strokeText(txt, x, y); } };
+  tube('84', 70, 620, '700 400px Manrope', 2.2, 1);
+  g.globalAlpha = .05; g.font = '700 400px Manrope'; g.fillText('84', 70, 620);
+  tube('%', 70 + w84 + 22, 620, '700 170px Manrope', 1.8, .9);
+  /* the floor: tines under the number */
+  for (let x = 90; x <= 790; x += 35) { const h = 24 + 52 * rnd(); glow(g, () => { g.beginPath(); g.moveTo(x, 740); g.lineTo(x, 740 - h); }, 1, .55); bead(g, x, 740 - h, 2.2, .6); }
+  g.globalAlpha = .5; g.lineWidth = 1.6; g.beginPath(); g.moveTo(70, 742); g.lineTo(810, 742); g.stroke();
+  g.setTransform(1, 0, 0, 1, 0, 0); f.present(2.4, 1.15, .018, 7, 1.1);
+  [['b84', 'k84', 'var(--accent)'], ['b12', 'k12', '#2a4a3a'], ['b4', 'k4', '#1a2e24']].forEach(([b, k, c]) => { $('#' + b).style.background = c; $('#' + k).style.background = c; });
+}
+
+Promise.all([document.fonts.load('760 400px Manrope'), document.fonts.load('500 20px "Geist Mono"'), document.fonts.ready,
+  new Promise((r) => { const i = $('#boardImg'); i.complete ? r() : (i.onload = i.onerror = r); })]).then(() => {
+  p1(); p2(); p3();
+  requestAnimationFrame(() => requestAnimationFrame(() => document.body.setAttribute('data-ready', '')));
+});
+</script>
+</body>
+</html>

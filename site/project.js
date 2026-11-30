@@ -199,7 +199,7 @@ window.RAKE = (() => {
   }
   async function chain(p, force) {
     const old = st.chain[p.mint];
-    if (!force && old && Date.now() - old.at < 10 * 60e3) { p.chain = old; enrich(p); return old; }
+    if (!force && old && Date.now() - old.at < (old.err ? 60e3 : 10 * 60e3)) { p.chain = old; enrich(p); return old; }
     return enqueue(async () => {
       const c = { at: Date.now() };
       try {
