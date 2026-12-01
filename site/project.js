@@ -1,7 +1,7 @@
 /* project.js — RAKE: CONFIG, live pool data (Raydium API) and the rake field. Shared by every page. */
 /* ---------------- CONFIG: change per project ---------------- */
 window.CONFIG = {
-  ca: '',                                   // fill in at launch; empty hides the CA chip
+  ca: '9jMYqFHNubgWiYbX8MiRKvpgPG4qi9B6yz9SL3ULKqWC',  // $RAKE mint
   ticker: '$RAKE',
   x: 'https://x.com/RakeVault',
   api: 'https://api-v3.raydium.io',         // pools: fees, volume, TVL, APR (launchMigratePool = graduated from LaunchLab)
